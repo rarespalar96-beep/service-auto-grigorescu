@@ -1,18 +1,32 @@
 /**
  * Consimțământ cookie (GDPR) + Google Consent Mode v2.
  *
- * Alegerea se salvează în localStorage ca `{ valoare, data }`. Implicit (setat în
- * scriptul inline din Analytics, înainte de gtag.js) toate cele 4 semnale sunt
- * „denied"; aici trimitem `consent update` la alegerea utilizatorului.
+ * Alegerea se salvează în localStorage ca `{ valoare, data, id, versiune }`. Implicit
+ * (setat în scriptul inline din Analytics, înainte de gtag.js) toate cele 4 semnale
+ * sunt „denied"; aici trimitem `consent update` la alegerea utilizatorului.
+ *
+ * Dovada acordului (GDPR art. 7(1)): fiecare alegere e trimisă și la `/api/consent`
+ * (Cloudflare Pages Function → D1), cu un ID aleator și versiunea politicii — fără IP
+ * sau alte date de identificare. Vezi `functions/api/consent.js`.
  */
 import { CONSENT_KEY } from "@/lib/google";
 
 export type Consent = "accepted" | "rejected";
 
+/**
+ * Versiunea politicii de cookies, salvată odată cu fiecare alegere.
+ * Actualizeaz-o (data modificării) la orice schimbare a politicii sau a cookie-urilor.
+ */
+export const VERSIUNE_POLITICA = "2026-12-08";
+
 export interface ConsentRecord {
   valoare: Consent;
   /** ISO 8601 — momentul alegerii. */
   data: string;
+  /** ID aleator (UUID) al consimțământului — același și în jurnalul de pe server. */
+  id: string;
+  /** Versiunea politicii acceptate/refuzate. */
+  versiune: string;
 }
 
 const EVENT_CHANGE = "consentchange";
@@ -28,10 +42,15 @@ export function getConsentRecord(): ConsentRecord | null {
     const raw = window.localStorage.getItem(CONSENT_KEY);
     if (!raw) return null;
     // Format vechi: doar șirul „accepted"/„rejected", fără dată.
-    if (esteConsent(raw)) return { valoare: raw, data: "" };
+    if (esteConsent(raw)) return { valoare: raw, data: "", id: "", versiune: "" };
     const parsed = JSON.parse(raw) as Partial<ConsentRecord>;
     return esteConsent(parsed.valoare)
-      ? { valoare: parsed.valoare, data: String(parsed.data ?? "") }
+      ? {
+          valoare: parsed.valoare,
+          data: String(parsed.data ?? ""),
+          id: String(parsed.id ?? ""),
+          versiune: String(parsed.versiune ?? ""),
+        }
       : null;
   } catch {
     return null;
@@ -44,15 +63,51 @@ export function getConsent(): Consent | null {
 
 export function setConsent(c: Consent): void {
   if (typeof window === "undefined") return;
-  const record: ConsentRecord = { valoare: c, data: new Date().toISOString() };
+  const record: ConsentRecord = {
+    valoare: c,
+    data: new Date().toISOString(),
+    // Același ID la schimbările ulterioare → jurnalul arată tot istoricul unui vizitator.
+    id: getConsentRecord()?.id || genereazaId(),
+    versiune: VERSIUNE_POLITICA,
+  };
   try {
     window.localStorage.setItem(CONSENT_KEY, JSON.stringify(record));
   } catch {
     // Storage blocat (mod privat etc.) — alegerea se aplică doar pe sesiunea curentă.
   }
+  trimiteInJurnal(record);
   aplicaInGtag(c);
   if (c === "rejected") stergeCookieGoogle();
   window.dispatchEvent(new Event(EVENT_CHANGE));
+}
+
+function genereazaId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  // Browsere vechi fără randomUUID: UUID v4 din getRandomValues.
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+/**
+ * Trimite alegerea în jurnalul de pe server. „Fire and forget": un eșec (offline,
+ * `next dev` fără funcția Cloudflare) nu blochează și nu afectează alegerea.
+ */
+function trimiteInJurnal(r: ConsentRecord): void {
+  try {
+    void fetch("/api/consent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: r.id, valoare: r.valoare, versiune: r.versiune }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // ignorat intenționat
+  }
 }
 
 /** Consent Mode v2: toate cele 4 semnale granted/denied, după alegere. */

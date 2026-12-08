@@ -3,7 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { GOOGLE_ENABLED } from "@/lib/google";
-import { getConsent, setConsent, onCookieSettingsOpen, type Consent } from "@/lib/consent";
+import {
+  getConsentRecord,
+  setConsent,
+  onCookieSettingsOpen,
+  type Consent,
+  type ConsentRecord,
+} from "@/lib/consent";
 
 /**
  * Banner cookie (GDPR + Consent Mode v2). Apare doar dacă e configurat un ID Google,
@@ -13,13 +19,18 @@ import { getConsent, setConsent, onCookieSettingsOpen, type Consent } from "@/li
  */
 export default function CookieBanner() {
   const [vizibil, setVizibil] = useState(false);
+  // Alegerea existentă (la redeschiderea din „Setări cookie") — pentru afișarea ID-ului.
+  const [record, setRecord] = useState<ConsentRecord | null>(null);
 
   useEffect(() => {
     if (!GOOGLE_ENABLED) return;
     // Citirea din localStorage e posibilă doar pe client, după montare.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (getConsent() === null) setVizibil(true);
-    return onCookieSettingsOpen(() => setVizibil(true));
+    if (getConsentRecord() === null) setVizibil(true);
+    return onCookieSettingsOpen(() => {
+      setRecord(getConsentRecord());
+      setVizibil(true);
+    });
   }, []);
 
   if (!GOOGLE_ENABLED || !vizibil) return null;
@@ -46,6 +57,13 @@ export default function CookieBanner() {
             politica de cookies
           </Link>
           .
+          {record?.id && (
+            <span className="mt-1 block text-xs">
+              Alegerea curentă: {record.valoare === "accepted" ? "acceptat" : "refuzat"}
+              {record.data && ` (${new Date(record.data).toLocaleDateString("ro-RO")})`}. ID
+              consimțământ: <span className="font-mono">{record.id}</span>
+            </span>
+          )}
         </p>
         <div className="flex shrink-0 gap-3">
           <button type="button" onClick={() => alege("rejected")} className={butonClase}>

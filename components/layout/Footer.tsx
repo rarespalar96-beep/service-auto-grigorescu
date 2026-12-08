@@ -114,9 +114,15 @@ export default function Footer() {
       {/* Subsol legal */}
       <div className="border-t border-antracit-600">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>
-            © {new Date().getFullYear()} {site.nume}. Toate drepturile rezervate.
-          </p>
+          <div className="space-y-1">
+            <p>
+              © {new Date().getFullYear()} {site.nume}. Toate drepturile rezervate.
+            </p>
+            <p>
+              {site.firma.denumire} · CUI {site.firma.cui} · Nr. Reg. Com.{" "}
+              {site.firma.regCom}
+            </p>
+          </div>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-2">
             {navLegal.map((item) => (
               <Link key={item.href} href={item.href} className="hover:text-accent">

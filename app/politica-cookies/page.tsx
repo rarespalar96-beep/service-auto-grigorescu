@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 };
 
 /*
- * TODO: textul trebuie revizuit (juridic) înainte de lansare — în special duratele
- * și lista de cookie-uri, după ce GA4 și Google Ads sunt configurate efectiv
- * (verifică în DevTools → Application → Cookies ce se creează realmente).
+ * TODO: text recomandat a fi revizuit juridic. După orice schimbare a listei de
+ * cookie-uri, actualizează și `VERSIUNE_POLITICA` din `lib/consent.ts` (verifică în
+ * DevTools → Application → Cookies ce se creează realmente).
  */
 
 interface RandCookie {
@@ -26,8 +26,16 @@ const necesare: RandCookie[] = [
   {
     nume: "cookie-consent (localStorage)",
     furnizor: site.nume,
-    scop: "Reține dacă ai acceptat sau refuzat cookie-urile și data alegerii.",
+    scop:
+      "Reține alegerea ta (accept/refuz), data, versiunea politicii și ID-ul aleator al consimțământului.",
     durata: "Până o ștergi din browser",
+  },
+  {
+    nume: "Jurnal consimțământ (server)",
+    furnizor: `${site.nume} (găzduit la Cloudflare)`,
+    scop:
+      "Copie a alegerii tale (ID aleator, accept/refuz, versiunea politicii, data), fără IP, ca dovadă a consimțământului.",
+    durata: "3 ani",
   },
 ];
 
@@ -96,7 +104,7 @@ function TabelCookie({ randuri }: { randuri: RandCookie[] }) {
 
 export default function PoliticaCookiesPage() {
   return (
-    <LegalPage titlu="Politica de cookies" actualizat="noiembrie 2026">
+    <LegalPage titlu="Politica de cookies" actualizat="decembrie 2026">
       <p>
         Această pagină explică ce cookie-uri și tehnologii similare folosește site-ul{" "}
         {site.url.replace("https://", "")}, de ce le folosim și cum îți poți schimba
@@ -112,13 +120,17 @@ export default function PoliticaCookiesPage() {
       </p>
 
       <h2>Strict necesare</h2>
-      <p>Nu necesită consimțământ. Fără ele nu am putea ține minte alegerea ta.</p>
+      <p>
+        Nu necesită consimțământ. Fără ele nu am putea ține minte alegerea ta și nu am
+        putea dovedi, la nevoie, că am respectat-o.
+      </p>
       <TabelCookie randuri={necesare} />
 
       <h2>Analiză (Google Analytics 4)</h2>
       <p>
         Se activează doar dacă apeși „Accept”. Ne arată, agregat, câte persoane vizitează
         site-ul, ce pagini citesc și câte apasă pe butoanele de apel sau programare.
+        Datele statistice sunt păstrate de Google 14 luni, apoi șterse automat.
       </p>
       <TabelCookie randuri={analiza} />
 
@@ -139,6 +151,11 @@ export default function PoliticaCookiesPage() {
       </p>
 
       <h2>Cum îți retragi sau schimbi consimțământul</h2>
+      <p>
+        Retragerea e la fel de simplă ca acordul. Fiecare alegere primește un ID de
+        consimțământ aleator, pe care îl vezi în fereastra „Setări cookie”; îl poți
+        menționa dacă ne contactezi în legătură cu cookie-urile.
+      </p>
       <ul>
         <li>
           Apasă „Setări cookie” în subsolul oricărei pagini și alege „Refuz”. Cookie-urile
@@ -168,7 +185,8 @@ export default function PoliticaCookiesPage() {
 
       <h2>Contact</h2>
       <p>
-        {site.nume}, {adresaCompleta()}, {site.contact.codPostal} {site.contact.oras}.
+        {site.firma.denumire}, CUI {site.firma.cui}, sediul social: {site.firma.sediuSocial}.
+        Punct de lucru: {adresaCompleta()}, cod poștal {site.contact.codPostal}.
         Telefon: {site.contact.telefonAfisat}. Email:{" "}
         <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
       </p>

@@ -39,6 +39,19 @@ export const site = {
     "Service auto autorizat RAR. Revizii, frâne, distribuție, diagnoză și " +
     "mecanică generală. Programări online rapide.",
 
+  /**
+   * Datele juridice ale operatorului (societatea care deține site-ul) — folosite în
+   * paginile legale și în subsol. Sursa: Registrul Comerțului.
+   */
+  firma: {
+    denumire: "SERVICE AUTO GRIGORESCU PREMIUM S.R.L.",
+    cui: "44698518",
+    regCom: "J2021004805231",
+    euid: "ROONRC.J2021004805231",
+    sediuSocial:
+      "Sat Bălăceanca, Comuna Cernica, Str. Libertății nr. 14, Județ Ilfov",
+  },
+
   /** Anul înființării — folosit pentru „X ani experiență". */
   anInfiintare: 2020 as number | null,
 
