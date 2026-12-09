@@ -5,7 +5,8 @@ import { trackProgramare } from "@/lib/analytics";
 import { btn } from "@/components/cta/buttonStyles";
 
 /**
- * Card „Programează online constatarea" (doar daune RCA): „Următorul pas" deschide
+ * Card „Programează online constatarea" (daune RCA / Carte Verde / BAAR — fără
+ * CASCO): „Următorul pas" deschide
  * programarea pe gatadedrum (secțiunea daune).
  * Tracking: `click_programare` cu `buton = {buton}`.
  */
@@ -13,10 +14,16 @@ export default function ProgramareDaunaCard({
   campaign,
   buton,
   target,
+  tipDauna = {
+    eticheta: "Daună RCA",
+    detaliu: "Vinovatul are RCA, tu repari mașina la noi",
+  },
 }: {
   campaign: string;
   buton: string;
   target: BookingTarget;
+  /** Ce scrie în chenarul roșu; implicit daună RCA obișnuită. */
+  tipDauna?: { eticheta: string; detaliu: string };
 }) {
   return (
     <div className="rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8">
@@ -38,9 +45,9 @@ export default function ProgramareDaunaCard({
           </svg>
         </span>
         <span className="font-display text-xl font-bold uppercase tracking-wide text-ink">
-          Daună RCA
+          {tipDauna.eticheta}
         </span>
-        <span className="text-sm text-muted">Vinovatul are RCA, tu repari mașina la noi</span>
+        <span className="text-sm text-muted">{tipDauna.detaliu}</span>
       </div>
 
       <div className="mt-6 flex justify-center">

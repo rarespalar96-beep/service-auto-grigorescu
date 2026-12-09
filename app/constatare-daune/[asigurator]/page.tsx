@@ -229,7 +229,12 @@ export default async function DaunaAsiguratorPage({
             />
 
             <div id="programare" className="scroll-mt-28">
-              <ProgramareDaunaCard campaign={campaign} buton={butonCard} target={tinta} />
+              <ProgramareDaunaCard
+                campaign={campaign}
+                buton={butonCard}
+                target={tinta}
+                tipDauna={a.tipDauna}
+              />
             </div>
           </div>
         </div>
@@ -400,10 +405,10 @@ export default async function DaunaAsiguratorPage({
 
           {/* Acte */}
           <h3 className="mt-10 font-display text-xl font-semibold uppercase tracking-wide text-ink">
-            Actele necesare la un dosar RCA
+            {a.acte?.titlu ?? "Actele necesare la un dosar RCA"}
           </h3>
           <ul className="mt-4 space-y-3">
-            {acteDosarRca.map((act) => (
+            {(a.acte?.lista ?? acteDosarRca).map((act) => (
               <li key={act} className="flex items-start gap-3">
                 <CheckIcon />
                 <span className="text-ink">{act}</span>

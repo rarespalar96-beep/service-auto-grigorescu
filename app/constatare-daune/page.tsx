@@ -105,7 +105,9 @@ export default function ConstatareDaunePage() {
             </h2>
             <p className="mt-4 text-ink">
               Facem constatarea și reparația pe dosar de daună pentru asigurătorii de mai
-              jos. Alege-l pe cel la care e polița RCA a vinovatului.
+              jos. Alege-l pe cel la care e polița RCA a vinovatului sau pe cel care îți
+              gestionează dosarul. Dacă vinovatul nu are RCA ori are numere străine, vezi
+              BAAR / FPVS.
             </p>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {asiguratori.map((a) => (

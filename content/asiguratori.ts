@@ -14,6 +14,9 @@
  *    FAQ) vin DOAR de pe site-ul oficial al acestuia, cu URL-ul sursei în
  *    `avizare.sursaUrl`. Ce nu e confirmat rămâne `null` + comentariu TODO.
  *  - Verificat direct pe site-urile oficiale la 2026-12-09.
+ *  - Nu toate intrările sunt asigurători RCA: BAAR (vinovat fără RCA, neidentificat
+ *    sau cu numere străine) și corespondenții Carte Verde (Carom, Garanta) au
+ *    `tipDauna` și `acte` proprii. Coris și Diodea: date neconfirmate (TODO).
  *  - Fără logo-uri descărcate de noi: logo-ul apare doar când proprietarul
  *    site-ului ni-l trimite (`showLogo: true`); altfel numele apare ca text.
  */
@@ -49,9 +52,36 @@ export interface Asigurator {
   };
   /** 1–2 întrebări specifice acestui asigurător (se adaugă la cele generale). */
   faq: IntrebareFaq[];
+  /**
+   * Doar pentru entitățile care nu sunt asigurătorul RCA al vinovatului (BAAR,
+   * corespondenți Carte Verde): tipul daunei din cardul de programare și lista de
+   * acte. Lipsă = daună RCA obișnuită (`acteDosarRca`).
+   */
+  tipDauna?: { eticheta: string; detaliu: string };
+  acte?: { titlu: string; lista: string[] };
 }
 
-export const asiguratori: Asigurator[] = [
+/**
+ * Actele la o daună cu o mașină asigurată Carte Verde (înmatriculată în
+ * străinătate) — după lista publicată de Garanta (garanta.ro, daune auto).
+ */
+const acteCarteVerde: Asigurator["acte"] = {
+  titlu: "Actele necesare la o daună Carte Verde",
+  lista: [
+    "Declarația de accident sau declarațiile date la Poliție",
+    "Actul de culpă: procesul-verbal de la Poliție sau constatarea amiabilă",
+    "Copia asigurării Carte Verde a vinovatului și orice alte acte ale lui",
+    "Talonul mașinii tale, actele de identitate ale proprietarului și ale șoferului, copie după permisul șoferului",
+    "Autorizația de reparație, dacă accidentul a fost declarat la Poliție",
+  ],
+};
+
+const tipCarteVerde: Asigurator["tipDauna"] = {
+  eticheta: "Daună Carte Verde",
+  detaliu: "Vinovatul are mașină înmatriculată în străinătate",
+};
+
+const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "allianz-tiriac",
     nume: "Allianz-Țiriac",
@@ -341,7 +371,356 @@ export const asiguratori: Asigurator[] = [
       },
     ],
   },
+  {
+    slug: "generali",
+    nume: "Generali",
+    denumireOficiala: "Generali România Asigurare Reasigurare S.A.",
+    showLogo: false,
+    logo: null,
+    metaDescriere:
+      "Daună RCA Generali? Constatare, dosar de daună și reparație în Sector 3, " +
+      "București, cu mașină la schimb cât stă a ta în service.",
+    intro:
+      "Te-a lovit un șofer cu RCA la Generali? Generali are un formular online de " +
+      "avizare, dar nu trebuie să-l completezi singur: ne suni, facem noi avizarea, " +
+      "constatarea se face la noi în service, iar mașina o reparăm pe devizul aprobat " +
+      "de Generali.",
+    avizare: {
+      canale: [
+        "Formularul online de pe pagina de daune RCA Generali (alegi „Terț păgubit RCA”)",
+        "Telefonic, pentru suport, de luni până vineri",
+        "Aplicația Amiabila, pentru constatarea amiabilă în format electronic",
+      ],
+      // TODO: formularul e integrat în pagina-sursă, fără link separat.
+      formularOnline: null,
+      sursaUrl: "https://www.generali.ro/daune/auto/rca/",
+    },
+    faq: [
+      {
+        intrebare: "Ce trebuie să am la îndemână ca să avizez dauna la Generali?",
+        raspuns:
+          "Generali cere numărul poliței, cartea de identitate, permisul și talonul " +
+          "șoferului implicat, procesul-verbal de la Poliție sau constatul amiabil și " +
+          "fotografii cu avariile (jpeg, png sau gif, maximum 7 MB fiecare).",
+      },
+      {
+        intrebare: "Formularul online Generali merge pentru orice accident?",
+        raspuns:
+          "Nu. Generali precizează că formularul online e valabil doar pentru avariile " +
+          "dintre două autoturisme, fără vătămări corporale și fără avarii la alte " +
+          "bunuri. Pentru vătămări corporale, Generali cere notificarea pe email, cu " +
+          "documentele din lista lor.",
+      },
+    ],
+  },
+  {
+    slug: "baar-fpvs",
+    nume: "BAAR / FPVS",
+    denumireOficiala: "Biroul Asigurătorilor de Autovehicule din România (BAAR)",
+    showLogo: false,
+    logo: null,
+    metaDescriere:
+      "Te-a lovit o mașină fără RCA sau cu numere străine? Te ajutăm cu dosarul la " +
+      "BAAR / FPVS, constatarea și reparația, în Sector 3.",
+    intro:
+      "Vinovatul nu avea RCA, a fugit de la locul accidentului sau are mașina " +
+      "înmatriculată în străinătate? În aceste cazuri, despăgubirea nu vine de la un " +
+      "asigurător obișnuit, ci prin BAAR, care intervine și ca Organism de plată a " +
+      "despăgubirilor (secțiunea FPVS de pe baar.ro). Te ajutăm să pregătești dosarul, " +
+      "facem constatarea în service și reparăm mașina.",
+    avizare: {
+      canale: [
+        "Formularul de avizare daune online BAAR",
+        "Formularul de avizare în PDF, trimis prin poștă sau pe email",
+        "Setul complet de documente, trimis pe email după avizare",
+      ],
+      formularOnline: "https://avizare-daune.baar.ro/",
+      sursaUrl: "https://www.baar.ro/fpvs/organism-de-plata-a-despagubirilor/",
+    },
+    faq: [
+      {
+        intrebare: "Când mă adresez la BAAR și nu la un asigurător?",
+        raspuns:
+          "Când vinovatul are mașina înmatriculată în România dar nu are RCA, când a " +
+          "rămas neidentificat, sau când are mașina înmatriculată în străinătate și nu " +
+          "găsești corespondentul asigurătorului lui ori are asigurare de frontieră. " +
+          "Dacă vinovatul a rămas neidentificat, BAAR plătește daunele materiale doar în " +
+          "anumite condiții (vătămări grave), cu o franșiză de 500 de euro.",
+      },
+      {
+        intrebare: "În cât timp se rezolvă dosarul la BAAR?",
+        raspuns:
+          "Potrivit BAAR, mașinile nereparate se constată în 3 zile lucrătoare de la " +
+          "avizare sau la o dată convenită. În 30 de zile de la cererea completă, BAAR " +
+          "îți trimite o ofertă de despăgubire sau motivele pentru care o refuză.",
+      },
+    ],
+    tipDauna: {
+      eticheta: "Daună BAAR / FPVS",
+      detaliu: "Vinovatul nu are RCA sau are mașină înmatriculată în străinătate",
+    },
+    acte: {
+      titlu: "Actele cerute de BAAR",
+      lista: [
+        "Formularul de avizare daune, completat și semnat de proprietarul mașinii de la data accidentului",
+        "Actul din care reiese vinovăția: proces-verbal, Anexa 2, constatare amiabilă sau hotărâre judecătorească",
+        "Autorizația de reparație eliberată de Poliție, copie",
+        "Actul de identitate al celui care face cererea, copie",
+        "Certificatul de înmatriculare sau cartea de identitate a mașinii avariate, copie",
+        "Împuternicire, dacă cererea nu o face proprietarul",
+      ],
+    },
+  },
+  {
+    slug: "carom",
+    nume: "Carom",
+    denumireOficiala: "CAROM – Claims Services S.A.",
+    showLogo: false,
+    logo: null,
+    metaDescriere:
+      "Daună cu o mașină cu numere străine, gestionată de Carom? Facem constatarea, " +
+      "dosarul și reparația în Sector 3, București.",
+    intro:
+      "Te-a lovit o mașină înmatriculată în străinătate, iar dosarul e la Carom? " +
+      "Carom nu vinde asigurări: gestionează daunele în România în numele unor " +
+      "asigurători străini, ca corespondent Carte Verde. Constatarea și reparația le " +
+      "faci la noi, iar actele le pregătim împreună.",
+    avizare: {
+      canale: [
+        "Formularele de deschidere a dosarului, de pe site-ul Carom, trimise pe email",
+        "Email sau telefon, în zilele lucrătoare",
+        "Formularul „Vreau să fiu contactat” de pe site-ul Carom",
+      ],
+      formularOnline: null,
+      sursaUrl: "https://carom-sa.ro/servicii",
+    },
+    faq: [
+      {
+        intrebare: "De ce se ocupă Carom de dauna mea?",
+        raspuns:
+          "Pentru accidentele din România, Carom gestionează daunele ca corespondent " +
+          "nominalizat al unor asigurători din Germania, Italia, Marea Britanie, Olanda, " +
+          "Turcia, Ucraina, Ungaria și alte țări. Dacă vinovatul e asigurat la unul " +
+          "dintre ei, dosarul ajunge la Carom.",
+      },
+      {
+        intrebare: "Carom vinde asigurări RCA?",
+        raspuns:
+          "Nu. Carom precizează că nu emite polițe RCA, CASCO sau de alt tip și nu e " +
+          "broker sau agent: se ocupă exclusiv de daune.",
+      },
+    ],
+    tipDauna: tipCarteVerde,
+    acte: acteCarteVerde,
+  },
+  {
+    slug: "coris",
+    nume: "Coris",
+    // TODO: site-ul oficial și rolul Coris în dosarele de daună nu au fost găsite.
+    denumireOficiala: null,
+    showLogo: false,
+    logo: null,
+    metaDescriere:
+      "Dosar de daună la Coris? Facem constatarea și reparația mașinii în Sector 3, " +
+      "București, cu mașină la schimb pe durata reparației.",
+    intro:
+      "Dosarul tău de daună e gestionat de Coris? Nu trebuie să te descurci singur cu " +
+      "procedura: ne suni, îți spunem ce acte să aduci, facem constatarea în service " +
+      "și reparăm mașina pe dosarul de daună.",
+    avizare: {
+      // TODO: canalele de avizare nu au fost confirmate pe un site oficial.
+      canale: [],
+      formularOnline: null,
+      sursaUrl: null,
+    },
+    faq: [
+      {
+        intrebare: "Cum anunț dauna dacă dosarul e la Coris?",
+        raspuns:
+          "Ne suni pe noi și te ajutăm cu avizarea, ca parte din dosarul de daună. Îți " +
+          "spunem de la început ce acte să pregătești.",
+      },
+    ],
+  },
+  {
+    slug: "diodea",
+    nume: "Diodea",
+    // TODO: diodea.eu nu răspunde (eroare 526 la 2026-12-09); date neconfirmate.
+    denumireOficiala: null,
+    showLogo: false,
+    logo: null,
+    metaDescriere:
+      "Dosar de daună gestionat de Diodea? Facem constatarea și reparația mașinii în " +
+      "Sector 3, București, cu mașină la schimb.",
+    intro:
+      "Dosarul tău de daună e gestionat de Diodea? Nu trebuie să te descurci singur cu " +
+      "procedura: ne suni, îți spunem ce acte să aduci, facem constatarea în service " +
+      "și reparăm mașina pe dosarul de daună.",
+    avizare: {
+      // TODO: canalele de avizare nu au putut fi verificate pe site-ul oficial.
+      canale: [],
+      formularOnline: null,
+      sursaUrl: null,
+    },
+    faq: [
+      {
+        intrebare: "Cum anunț dauna dacă dosarul e la Diodea?",
+        raspuns:
+          "Ne suni pe noi și te ajutăm cu avizarea, ca parte din dosarul de daună. Îți " +
+          "spunem de la început ce acte să pregătești.",
+      },
+    ],
+  },
+  {
+    slug: "eazy",
+    nume: "Eazy Asigurări",
+    denumireOficiala: "Eazy Asigurări S.A.",
+    showLogo: false,
+    logo: null,
+    metaDescriere:
+      "Vinovatul are RCA la Eazy Asigurări? Constatare, dosar de daună și reparație " +
+      "în Sector 3, București, cu mașină la schimb.",
+    intro:
+      "Te-a lovit un șofer cu RCA la Eazy Asigurări? La Eazy, dosarul se deschide în " +
+      "mare parte online, cu fotografii făcute după un ghid. Dacă nu vrei să le faci " +
+      "singur, vino la noi: facem pozele, completăm dosarul, constatarea se face în " +
+      "service și reparăm mașina.",
+    avizare: {
+      canale: [
+        "Formularul online de notificare daună Eazy",
+        "Telefonic, la Eazy Asigurări",
+        "Orice alt canal de contact Eazy Asigurări",
+      ],
+      formularOnline: "http://self.eazyinsure.ro/notificare-dauna",
+      sursaUrl: "https://www.eazyinsure.ro/daune-auto",
+    },
+    faq: [
+      {
+        intrebare: "Ce informații îmi trebuie ca să anunț dauna la Eazy?",
+        raspuns:
+          "Eazy cere numărul poliței RCA Eazy a vinovatului, data și locul accidentului " +
+          "și seria de șasiu a mașinii avariate. Restul documentelor le trimiți pentru " +
+          "deschiderea dosarului.",
+      },
+      {
+        intrebare: "Ce poze cere Eazy pentru constatarea daunei RCA?",
+        raspuns:
+          "Mașina din cele 4 unghiuri, fiecare avarie de la distanță și de aproape, seria " +
+          "de șasiu, bordul cu kilometrii și erorile afișate, plus actele: cartea de " +
+          "identitate, permisul, talonul și constatarea amiabilă sau procesul-verbal. Le " +
+          "putem face împreună, în service.",
+      },
+    ],
+  },
+  {
+    slug: "garanta",
+    nume: "Garanta",
+    denumireOficiala: "Garanta Asigurări S.A.",
+    showLogo: false,
+    logo: null,
+    metaDescriere:
+      "Daună cu o mașină Carte Verde gestionată de Garanta? Facem constatarea, dosarul " +
+      "și reparația în Sector 3, București.",
+    intro:
+      "Ai fost lovit de o mașină înmatriculată în străinătate, asigurată Carte Verde, " +
+      "iar corespondentul sau reprezentantul de despăgubire este Garanta? Te ajutăm cu " +
+      "declarația de accident și documentele cerute, facem constatarea în service și " +
+      "reparăm mașina pe dosarul de daună.",
+    avizare: {
+      canale: [
+        "Email, cu declarația de accident și documentele cerute (maximum 10 MB)",
+        "Telefonic, de luni până vineri",
+        "Dacă nu poți completa declarația: email cu numărul mașinii vinovate, copia Cărții Verzi și un telefon de contact",
+      ],
+      // Declarația de accident e un PDF de descărcat, nu un formular online.
+      formularOnline: null,
+      sursaUrl: "https://garanta.ro/serviciul-clienti/daune-asigurari-auto/",
+    },
+    faq: [
+      {
+        intrebare: "Când se ocupă Garanta de dauna mea?",
+        raspuns:
+          "Când ai fost implicat într-un accident cu o mașină asigurată Carte Verde " +
+          "pentru care Garanta este corespondent sau reprezentant de despăgubire. După " +
+          "avizare, te contactează un reprezentant Garanta pentru deschiderea dosarului.",
+      },
+      {
+        intrebare: "Ce fac dacă nu pot completa declarația de accident?",
+        raspuns:
+          "Garanta acceptă și un email cu numărul de înmatriculare al mașinii vinovate, " +
+          "o copie a Cărții Verzi a vinovatului și un număr de telefon la care poți fi " +
+          "contactat. Sau ne suni pe noi și pregătim actele împreună.",
+      },
+    ],
+    tipDauna: tipCarteVerde,
+    acte: acteCarteVerde,
+  },
+  {
+    slug: "uniqa",
+    nume: "Uniqa",
+    denumireOficiala: "UNIQA Asigurari S.A.",
+    showLogo: false,
+    logo: null,
+    metaDescriere:
+      "Daună RCA Uniqa? Facem avizarea, constatarea și reparația mașinii pe dosar de " +
+      "daună în Sector 3, București, cu mașină la schimb.",
+    intro:
+      "Vinovatul are RCA la Uniqa? Ca păgubit, te adresezi la Uniqa pentru " +
+      "despăgubire, iar noi te scutim de drumuri: facem avizarea, constatarea se face " +
+      "la noi în service și reparăm mașina pe devizul aprobat de Uniqa.",
+    avizare: {
+      canale: [
+        "Online, prin Consultantul Digital ANA (chat)",
+        "Telefonic, 24/7, inclusiv în sărbătorile legale",
+        "Pe email, la adresa de daune Uniqa",
+      ],
+      formularOnline: "https://daunerapide.uniqa.ro/",
+      sursaUrl: "https://www.uniqa.ro/daune",
+    },
+    faq: [
+      {
+        intrebare: "Ce este Consultantul Digital ANA de la Uniqa?",
+        raspuns:
+          "Este chat-ul online prin care Uniqa preia notificarea daunelor și îți arată " +
+          "stadiul dosarului deja deschis. Încarci documentele și răspunzi la întrebări, " +
+          "fără drum la un centru de constatare.",
+      },
+      {
+        intrebare: "Ce acte cere Uniqa la o daună RCA?",
+        raspuns:
+          "Uniqa cere actul de identitate și permisul păgubitului, certificatul de " +
+          "înmatriculare al mașinii avariate, copia poliței RCA a vinovatului și " +
+          "constatarea amiabilă sau actul de la Poliție (proces-verbal, Anexa 2). Dacă " +
+          "mașina e pe firmă, și împuternicire.",
+      },
+    ],
+  },
 ];
+
+/** Ordinea din lista proprietarului (Omniasig = „Vienna Insurance Group"). */
+const ORDINE = [
+  "allianz-tiriac",
+  "asirom",
+  "generali",
+  "groupama",
+  "grawe",
+  "hellas-direct",
+  "axeria",
+  "omniasig",
+  "baar-fpvs",
+  "carom",
+  "coris",
+  "diodea",
+  "eazy",
+  "garanta",
+  "uniqa",
+];
+
+export const asiguratori: Asigurator[] = ORDINE.map((slug) => {
+  const a = asiguratoriNeordonati.find((x) => x.slug === slug);
+  if (!a) throw new Error(`Asigurător lipsă în listă: ${slug}`);
+  return a;
+});
 
 export function getAsigurator(slug: string): Asigurator | undefined {
   return asiguratori.find((a) => a.slug === slug);
