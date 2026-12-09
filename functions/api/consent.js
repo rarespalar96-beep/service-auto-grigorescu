@@ -4,8 +4,14 @@
  * Înregistrează în D1 (binding `CONSENT_DB`) fiecare alegere din bannerul de cookie,
  * ca dovadă a consimțământului (GDPR art. 7(1)). Schema: `db/consent-schema.sql`.
  *
- * Se salvează DOAR: ID-ul aleator generat în browser, alegerea, versiunea politicii
- * și ora serverului. Nu se salvează IP, user-agent sau alte date de identificare.
+ * Se salvează DOAR: ID-ul aleator generat în browser, categoriile alese (analiză,
+ * marketing), versiunea politicii și ora serverului. Nu se salvează IP, user-agent
+ * sau alte date de identificare. `valoare` = „accepted" dacă e acceptată cel puțin o
+ * categorie opțională, altfel „rejected" (doar cele strict necesare).
+ *
+ * Coloanele `analiza` / `marketing` se adaugă cu `db/consent-migrare-categorii.sql`.
+ * Până rulezi migrarea, insertul cade pe varianta veche (fără categorii), ca să nu
+ * se piardă nicio înregistrare.
  *
  * Fără binding configurat → 204, fără erori: bannerul funcționează oricum.
  */
@@ -32,22 +38,43 @@ export async function onRequestPost({ request, env }) {
     return new Response(null, { status: 400 });
   }
 
-  const { id, valoare, versiune } = body ?? {};
+  const { id, versiune } = body ?? {};
+  let { analiza, marketing } = body ?? {};
+  // Pagini încărcate înainte de categorii trimit doar „valoare" (accepted/rejected).
+  if (analiza === undefined && marketing === undefined) {
+    if (body?.valoare === "accepted") analiza = marketing = true;
+    else if (body?.valoare === "rejected") analiza = marketing = false;
+  }
   if (
     typeof id !== "string" ||
     !UUID_RE.test(id) ||
-    (valoare !== "accepted" && valoare !== "rejected") ||
+    typeof analiza !== "boolean" ||
+    typeof marketing !== "boolean" ||
     typeof versiune !== "string" ||
     !VERSIUNE_RE.test(versiune)
   ) {
     return new Response(null, { status: 400 });
   }
 
-  await env.CONSENT_DB.prepare(
-    "INSERT INTO consent_log (consent_id, valoare, versiune, creat_la) VALUES (?1, ?2, ?3, ?4)",
-  )
-    .bind(id.toLowerCase(), valoare, versiune, new Date().toISOString())
-    .run();
+  const consentId = id.toLowerCase();
+  const valoare = analiza || marketing ? "accepted" : "rejected";
+  const creatLa = new Date().toISOString();
+
+  try {
+    await env.CONSENT_DB.prepare(
+      "INSERT INTO consent_log (consent_id, valoare, analiza, marketing, versiune, creat_la) " +
+        "VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+    )
+      .bind(consentId, valoare, analiza ? 1 : 0, marketing ? 1 : 0, versiune, creatLa)
+      .run();
+  } catch {
+    // Migrarea pe categorii nu a fost încă rulată → salvăm măcar alegerea generală.
+    await env.CONSENT_DB.prepare(
+      "INSERT INTO consent_log (consent_id, valoare, versiune, creat_la) VALUES (?1, ?2, ?3, ?4)",
+    )
+      .bind(consentId, valoare, versiune, creatLa)
+      .run();
+  }
 
   return new Response(null, { status: 204 });
 }
