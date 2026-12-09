@@ -1,7 +1,10 @@
 /**
- * Asigurătorii cu care service-ul are CONVENȚIE DE DECONTARE DIRECTĂ — câte o
- * pagină de destinație pe `/constatare-daune/[slug]` (Google Ads + căutări
+ * Asigurătorii pentru care facem constatări și reparații pe dosar de daună — câte
+ * o pagină de destinație pe `/constatare-daune/[slug]` (Google Ads + căutări
  * organice de tipul „daună Omniasig").
+ *
+ * NU scriem despre parteneriat / convenție / „service partener" cu asigurătorul
+ * (decizia proprietarului): doar că la noi se fac constatarea și reparația pe dosar.
  *
  * REGULI pentru acest fișier:
  *  - Telefonul afișat pe pagini e DOAR al service-ului (`site.contact`), nu al
@@ -57,13 +60,13 @@ export const asiguratori: Asigurator[] = [
     showLogo: false,
     logo: null,
     metaDescriere:
-      "Daună RCA la Allianz-Țiriac? Deschidem dosarul, facem constatarea și reparăm " +
-      "mașina în Sector 3, cu decontare directă și mașină la schimb.",
+      "Daună RCA la Allianz-Țiriac? Constatare, dosar de daună și reparație în " +
+      "Sector 3, București. Mașină la schimb cât stă a ta în service.",
     intro:
       "Te-a lovit cineva care are RCA la Allianz-Țiriac? Nu trebuie să alergi după " +
-      "acte și inspectori: avem convenție de decontare directă cu Allianz-Țiriac, " +
-      "deci ne ocupăm noi de dosar, reparăm mașina și trimitem factura direct " +
-      "asigurătorului. Tu primești mașina reparată și, până atunci, una la schimb.",
+      "acte și inspectori: la noi se face constatarea, ne ocupăm de dosarul de daună " +
+      "și reparăm mașina pe devizul aprobat de Allianz-Țiriac. Tu primești mașina " +
+      "reparată și, până atunci, una la schimb.",
     avizare: {
       canale: [
         "Formularul de notificare online de pe site-ul Allianz-Țiriac",
@@ -86,8 +89,7 @@ export const asiguratori: Asigurator[] = [
         intrebare: "Sunt obligat să repar la un service din lista Allianz-Țiriac?",
         raspuns:
           "Nu. Chiar Allianz-Țiriac precizează că poți repara mașina și la alt service " +
-          "decât cele recomandate de ei. Cu noi ai în plus decontarea directă: factura " +
-          "merge la asigurător, nu la tine.",
+          "decât cele recomandate de ei. La noi faci constatarea și reparația în același loc.",
       },
     ],
   },
@@ -98,13 +100,13 @@ export const asiguratori: Asigurator[] = [
     showLogo: false,
     logo: null,
     metaDescriere:
-      "Ai daună pe RCA Groupama? Service partener Groupama cu decontare directă în " +
-      "Sector 3: dosar, constatare, reparație și mașină la schimb.",
+      "Ai daună pe RCA Groupama? Facem constatarea, dosarul și reparația mașinii în " +
+      "Sector 3, București, cu mașină la schimb pe durata reparației.",
     intro:
       "Accident cu un șofer asigurat RCA la Groupama, sau ai chiar tu RCA cu " +
       "decontare directă la Groupama? În ambele cazuri poți repara mașina la noi. " +
-      "Lucrăm cu Groupama în regim de decontare directă: ne ocupăm de dosar și de " +
-      "discuția cu asigurătorul, iar tu nu plătești reparația din buzunar.",
+      "Facem constatarea în service, ne ocupăm de dosar și de discuția cu " +
+      "asigurătorul, iar reparația se face pe devizul aprobat de Groupama.",
     avizare: {
       canale: [
         "Formularul online Groupama (aproximativ 5 minute; alegi data și locul constatării)",
@@ -140,13 +142,12 @@ export const asiguratori: Asigurator[] = [
     showLogo: false,
     logo: null,
     metaDescriere:
-      "Daună Omniasig RCA în București? Facem avizarea, dosarul și reparația cu " +
-      "decontare directă, în Sector 3. Mașină la schimb cât stă a ta în service.",
+      "Daună Omniasig RCA în București? Facem constatarea, dosarul și reparația " +
+      "mașinii în Sector 3. Mașină la schimb cât stă a ta în service.",
     intro:
       "Vinovatul are RCA la Omniasig? Atunci nu ai de ce să te încurci cu procedura. " +
-      "Suntem service cu convenție de decontare directă Omniasig: preluăm avizarea, " +
-      "pregătim dosarul cu actele cerute și reparăm mașina pe devizul aprobat, fără " +
-      "să avansezi bani pentru reparație.",
+      "Constatarea se face la noi în service: preluăm avizarea, pregătim dosarul cu " +
+      "actele cerute și reparăm mașina pe devizul aprobat de Omniasig.",
     avizare: {
       canale: [
         "Secțiunea „Notifică daună” de pe pagina oficială de daune RCA",
@@ -184,17 +185,16 @@ export const asiguratori: Asigurator[] = [
     showLogo: false,
     logo: null,
     metaDescriere:
-      "Daună RCA Asirom? Reparăm mașina pe dosar în Sector 3, cu decontare directă " +
-      "Asirom. Ne ocupăm de avizare, constatare și piese. Sună-ne.",
+      "Daună RCA Asirom? Reparații pe dosar de daună în Sector 3: constatare în " +
+      "service, avizare, piese și manoperă. Sună-ne.",
     intro:
       "Ai fost lovit de un șofer asigurat la Asirom? La noi repari mașina direct pe " +
-      "dosarul de daună: avem convenție de decontare directă cu Asirom, deci factura " +
-      "merge la asigurător, nu la tine. Ne suni, îți spunem ce acte să aduci și " +
-      "programăm constatarea.",
+      "dosarul de daună: constatarea se face în service, iar reparația pe devizul " +
+      "aprobat de Asirom. Ne suni, îți spunem ce acte să aduci și programăm " +
+      "constatarea.",
     avizare: {
       canale: [
         "Formularul online Asirom (sub 10 minute: date, schiță, acte și poze)",
-        "Direct într-un service partener",
         "Cu un consultant Asirom: call center, chat pe asirom.ro sau WhatsApp",
       ],
       formularOnline: "https://daune.asirom.ro/workflow/guest/claim_notification/asr",
@@ -224,13 +224,12 @@ export const asiguratori: Asigurator[] = [
     showLogo: false,
     logo: null,
     metaDescriere:
-      "Daună RCA Grawe România? Service partener cu decontare directă în Sector 3: " +
-      "avizare, dosar complet, reparație și mașină la schimb.",
+      "Daună RCA Grawe România? Constatare și reparație pe dosar de daună în " +
+      "Sector 3: avizare, dosar complet și mașină la schimb.",
     intro:
       "Celălalt șofer are RCA la Grawe? Procedura e aceeași ca la orice asigurător " +
-      "RCA, iar noi o știm pe de rost. Avem convenție de decontare directă cu Grawe " +
-      "România: trimitem documentele, ne ocupăm de constatare și reparăm mașina, " +
-      "iar Grawe plătește direct service-ului.",
+      "RCA, iar noi o știm pe de rost: trimitem documentele, facem constatarea în " +
+      "service și reparăm mașina pe devizul aprobat de Grawe.",
     avizare: {
       canale: [
         "Formularul de anunț daună de pe site-ul Grawe",
@@ -246,7 +245,7 @@ export const asiguratori: Asigurator[] = [
         raspuns:
           "Grawe precizează că eliberează acceptul de plată către unitatea reparatoare " +
           "și achită despăgubirea către aceasta, după ce primește toate documentele. " +
-          "Pe scurt: tu nu plătești reparația, iar dosarul îl completăm noi.",
+          "Dosarul îl completăm noi.",
       },
       {
         intrebare: "Ce documente cere Grawe la o daună RCA?",
@@ -267,13 +266,13 @@ export const asiguratori: Asigurator[] = [
     showLogo: false,
     logo: null,
     metaDescriere:
-      "Vinovatul are RCA Axeria? Facem dosarul de daună și reparăm mașina în " +
-      "Sector 3, cu decontare directă Axeria. Te ghidăm pas cu pas.",
+      "Vinovatul are RCA Axeria? Facem constatarea, dosarul de daună și reparația " +
+      "mașinii în Sector 3. Te ghidăm pas cu pas.",
     intro:
       "Mulți șoferi nu au auzit de Axeria până nu au o daună cu ei. Axeria IARD este " +
       "un asigurător francez care are, din 2021, o sucursală în România și vinde " +
-      "aici asigurări RCA. Avem convenție de decontare directă cu Axeria, așa că " +
-      "preluăm noi dosarul și reparația, fără să cauți singur pe cine să anunți.",
+      "aici asigurări RCA. Constatarea și reparația le faci la noi: preluăm dosarul, " +
+      "fără să cauți singur pe cine să anunți.",
     avizare: {
       // TODO: canalele de avizare pentru România (formular, email, pagină de daune)
       // nu apar pe axeria.fr; axeria.ro nu răspunde. Confirmă cu Axeria.
@@ -294,8 +293,7 @@ export const asiguratori: Asigurator[] = [
         intrebare: "Cui anunț dauna dacă vinovatul are RCA la Axeria?",
         raspuns:
           "Avizarea se face la Axeria, asigurătorul RCA al vinovatului. Ca să nu cauți " +
-          "tu canalele potrivite, ne suni pe noi: avem convenție de decontare directă cu " +
-          "Axeria și facem avizarea ca parte din dosar.",
+          "tu canalele potrivite, ne suni pe noi și facem avizarea ca parte din dosar.",
       },
     ],
   },
@@ -307,13 +305,13 @@ export const asiguratori: Asigurator[] = [
     showLogo: false,
     logo: null,
     metaDescriere:
-      "Daună RCA Hellas Direct? Te ajutăm cu formularul online, dosarul și reparația " +
-      "în Sector 3, cu decontare directă și mașină la schimb.",
+      "Daună RCA Hellas Direct? Te ajutăm cu formularul online, constatarea și " +
+      "reparația pe dosar în Sector 3, cu mașină la schimb.",
     intro:
       "Hellas Direct e un asigurător online, deci aproape tot dosarul se face de pe " +
       "telefon: formular, poze cu actele, poze de la locul accidentului. Dacă preferi " +
-      "să nu le faci singur, vino la noi. Avem convenție de decontare directă cu " +
-      "Hellas Direct: completăm noi dosarul și reparăm mașina.",
+      "să nu le faci singur, vino la noi: completăm dosarul, facem constatarea în " +
+      "service și reparăm mașina.",
     avizare: {
       canale: [
         "Formularul online de declarare a daunei (în jur de 8 minute)",
@@ -338,8 +336,7 @@ export const asiguratori: Asigurator[] = [
         raspuns:
           "Pe baza pozelor și a documentelor, Hellas Direct emite autorizația de " +
           "reparație. Asigurătorul își poate face și propria anchetă, chiar dacă " +
-          "dosarul e complet. Cu decontare directă, reparăm mașina și facturăm la " +
-          "Hellas Direct.",
+          "dosarul e complet. Cu autorizația primită, reparăm mașina pe dosarul de daună.",
       },
     ],
   },
@@ -368,8 +365,8 @@ export function faqGeneral(nume: string): IntrebareFaq[] {
     {
       intrebare: `Plătesc ceva pentru reparația pe dosarul ${nume}?`,
       raspuns:
-        `Nu avansezi bani pentru reparație: avem convenție de decontare directă cu ${nume}, ` +
-        "deci factura merge direct la asigurător, conform devizului aprobat.",
+        `Reparația se face pe dosarul de daună, conform devizului aprobat de ${nume}. ` +
+        "Înainte să începem, îți spunem clar dacă ai ceva de plătit.",
     },
     {
       intrebare: "Pot să-mi aleg eu service-ul, sau trebuie să merg unde zice asigurătorul?",

@@ -104,9 +104,8 @@ export default function ConstatareDaunePage() {
               Lucrăm cu toți acești asigurători
             </h2>
             <p className="mt-4 text-ink">
-              Avem convenție de decontare directă cu asigurătorii de mai jos: factura
-              merge direct la ei, nu la tine. Alege-l pe cel la care e polița RCA a
-              vinovatului.
+              Facem constatarea și reparația pe dosar de daună pentru asigurătorii de mai
+              jos. Alege-l pe cel la care e polița RCA a vinovatului.
             </p>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {asiguratori.map((a) => (

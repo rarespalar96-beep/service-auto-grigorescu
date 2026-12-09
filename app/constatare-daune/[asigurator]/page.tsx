@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { site } from "@/content/site";
 import {
@@ -7,7 +8,6 @@ import {
   getAsigurator,
   faqGeneral,
   acteDosarRca,
-  type Asigurator,
 } from "@/content/asiguratori";
 import BookingButton from "@/components/cta/BookingButton";
 import CallButton from "@/components/cta/CallButton";
@@ -16,9 +16,9 @@ import JsonLd from "@/components/seo/JsonLd";
 import { faqLd, breadcrumbLd } from "@/lib/jsonld";
 
 /**
- * Pagini de destinație „Daună [asigurător]" — una per asigurător cu convenție de
- * decontare directă (vezi `content/asiguratori.ts`). Folosite pentru Google Ads și
- * căutări organice („daună Omniasig").
+ * Pagini de destinație „Daună [asigurător]" — reparații pe dosar de daună, una per
+ * asigurător (vezi `content/asiguratori.ts`). Folosite pentru Google Ads și căutări
+ * organice („daună Omniasig"). Fără mențiuni de parteneriat/convenție.
  *
  * Tracking: butoanele trimit `click_telefon` / `click_programare` cu
  * `buton = daune-{slug}-hero` (sus) sau `daune-{slug}-jos` (secțiunea de contact);
@@ -26,6 +26,9 @@ import { faqLd, breadcrumbLd } from "@/lib/jsonld";
  */
 
 type Params = { asigurator: string };
+
+/** Fundalul hero-ului. TODO: înlocuiește cu poza dedicată paginilor de daune. */
+const HERO_FUNDAL = "/hero/service-fundal.jpg";
 
 /** Doar slug-urile din conținut există; orice alt URL → 404 (export static). */
 export const dynamicParams = false;
@@ -81,10 +84,26 @@ export default async function DaunaAsiguratorPage({
         ])}
       />
 
-      {/* HERO — compact pe mobil: H1 + subtitlu + ambele butoane încap deasupra
-          bannerului de cookie și a barei fixe, fără scroll. */}
-      <section className="bg-blueprint text-ink-invert">
-        <div className="mx-auto max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:pb-16 sm:pt-12">
+      {/* HERO — mare, ca pe homepage (poză de fundal + voal), dar compact pe mobil:
+          H1 + subtitlu + ambele butoane încap deasupra bannerului de cookie și a
+          barei fixe, fără scroll. */}
+      <section className="relative overflow-hidden bg-blueprint text-ink-invert">
+        <Image
+          src={HERO_FUNDAL}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          aria-hidden
+          className="pointer-events-none scale-110 object-cover opacity-40 blur-[6px]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-antracit via-antracit/90 to-antracit/60"
+        />
+        <div className="accent-glow pointer-events-none absolute inset-0" aria-hidden />
+
+        <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:py-20 lg:flex lg:min-h-[560px] lg:flex-col lg:justify-center lg:py-24">
           <nav aria-label="Breadcrumb" className="hidden text-sm text-muted-invert sm:block">
             <Link href="/" className="hover:text-accent">Acasă</Link>
             <span className="mx-2" aria-hidden>/</span>
@@ -93,17 +112,19 @@ export default async function DaunaAsiguratorPage({
             <span className="text-ink-invert">Daună {a.nume}</span>
           </nav>
 
-          <div className="max-w-3xl sm:mt-6">
-            <InsurerBadge a={a} />
-            <h1 className="text-[1.7rem] sm:mt-3 font-bold uppercase leading-[1.1] sm:text-5xl sm:leading-[1.05]">
+          <div className="max-w-4xl sm:mt-8">
+            <p className="font-display text-xs font-extrabold uppercase tracking-widest text-accent-light sm:text-sm">
+              Reparații pe dosar de daună {a.nume}
+            </p>
+            <h1 className="mt-2 text-[1.7rem] font-extrabold uppercase leading-[1.1] sm:mt-4 sm:text-6xl sm:leading-[1.02] lg:text-[3.75rem]">
               Daună {a.nume}? Reparăm mașina pe dosar, în Sector 3
             </h1>
-            <p className="mt-3 text-sm text-muted-invert sm:mt-4 sm:text-lg">
-              Service partener {a.nume} pentru decontare directă · Autorizat RAR ·{" "}
+            <p className="mt-3 max-w-2xl text-sm font-semibold text-ink-invert/85 sm:mt-6 sm:text-lg">
+              Constatarea daunei se face la noi în service · Autorizat RAR ·{" "}
               {adresaScurta()}
             </p>
 
-            <div className="mt-5 flex flex-col gap-3 sm:mt-8 sm:flex-row">
+            <div className="mt-5 flex flex-col gap-3 sm:mt-9 sm:flex-row">
               <CallButton
                 sursa={butonHero}
                 tone="dark"
@@ -169,7 +190,7 @@ export default async function DaunaAsiguratorPage({
               },
               {
                 titlu: "Ridici mașina reparată",
-                text: `Decontăm direct cu ${a.nume}, deci nu plătești reparația din buzunar.`,
+                text: `Reparația e acoperită din dosarul de daună, conform devizului aprobat de ${a.nume}.`,
               },
             ].map((pas, i) => (
               <li key={pas.titlu} className="flex gap-4 border-b border-line p-5 last:border-b-0">
@@ -285,7 +306,7 @@ export default async function DaunaAsiguratorPage({
 
           {/* Ceilalți asigurători — legături interne */}
           <h2 className="mt-12 text-xl font-bold uppercase text-ink">
-            Lucrăm și cu alți asigurători
+            Daune la alți asigurători
           </h2>
           <ul className="mt-4 flex flex-wrap gap-2">
             {altii.map((x) => (
@@ -312,26 +333,10 @@ export default async function DaunaAsiguratorPage({
 
       <section className="bg-bg">
         <p className="mx-auto max-w-6xl px-4 py-6 text-xs text-muted sm:px-6">
-          {a.nume} și celelalte mărci aparțin proprietarilor lor. {site.nume} are convenție
-          de decontare directă cu {a.nume}.
+          {a.nume} și celelalte mărci aparțin proprietarilor lor.
         </p>
       </section>
     </>
-  );
-}
-
-/** Numele asigurătorului ca badge text; logo-ul doar când `showLogo` devine true. */
-function InsurerBadge({ a }: { a: Asigurator }) {
-  return (
-    // Ascuns pe mobil: acolo spațiul de deasupra bannerului de cookie e prețios,
-    // iar numele asigurătorului apare oricum în H1 și în subtitlu.
-    <span className="hidden items-center gap-2 rounded-md sm:inline-flex border border-accent/30 bg-accent/10 px-2.5 py-1 font-display text-xs font-semibold uppercase tracking-widest text-accent-light">
-      {a.showLogo && a.logo ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={a.logo} alt="" className="h-4 w-auto" />
-      ) : null}
-      Decontare directă · {a.nume}
-    </span>
   );
 }
 

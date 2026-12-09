@@ -4,8 +4,8 @@
  * asigurare.
  *
  * Descrierile/pașii/FAQ sunt șablon editabil. Pagina listează asigurătorii cu
- * convenție de decontare directă (din `content/asiguratori.ts`, fiecare cu pagina
- * lui) și spune că lucrăm oricum cu toate companiile de asigurări.
+ * pagină dedicată (din `content/asiguratori.ts`) și spune că lucrăm oricum cu
+ * toate companiile de asigurări.
  */
 
 export interface PasConstatare {
