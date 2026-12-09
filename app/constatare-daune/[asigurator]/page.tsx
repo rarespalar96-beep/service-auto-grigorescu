@@ -8,10 +8,13 @@ import {
   getAsigurator,
   faqGeneral,
   acteDosarRca,
+  type Asigurator,
 } from "@/content/asiguratori";
 import BookingButton from "@/components/cta/BookingButton";
 import CallButton from "@/components/cta/CallButton";
 import ContactMap from "@/components/sections/ContactMap";
+import ProgramareDaunaCard from "@/components/sections/ProgramareDaunaCard";
+import PhoneLink from "@/components/cta/PhoneLink";
 import JsonLd from "@/components/seo/JsonLd";
 import { faqLd, breadcrumbLd } from "@/lib/jsonld";
 
@@ -21,7 +24,9 @@ import { faqLd, breadcrumbLd } from "@/lib/jsonld";
  * organice („daună Omniasig"). Fără mențiuni de parteneriat/convenție.
  *
  * Tracking: butoanele trimit `click_telefon` / `click_programare` cu
- * `buton = daune-{slug}-hero` (sus) sau `daune-{slug}-jos` (secțiunea de contact);
+ * `buton = daune-{slug}-hero` (sus), `daune-{slug}-mijloc` (telefonul din „Centru
+ * daune"), `daune-{slug}-card-rca|casco` (cardul de programare) sau
+ * `daune-{slug}-jos` (secțiunea de contact);
  * programarea are `utm_campaign = daune-{slug}`.
  */
 
@@ -29,6 +34,18 @@ type Params = { asigurator: string };
 
 /** Fundalul hero-ului (WebP, ~110 KB): constatare amiabilă pe portbagaj. */
 const HERO_FUNDAL = "/images/hero-daune.webp";
+
+/**
+ * Pozele din corpul paginii (aceleași pentru toți asigurătorii). `null` = încă nu
+ * avem poza → se vede un loc gol marcat. TODO: completează când primim pozele.
+ */
+const IMAGINI: Record<"telefon" | "formular" | "constatare" | "vopsitorie" | "schimb", string | null> = {
+  telefon: null, // telefon cu formularul de programare (portret, ~9:18)
+  formular: null, // formularul de constatare amiabilă (4:3)
+  constatare: null, // constatare / diagnoză (pătrat)
+  vopsitorie: null, // tinichigerie & vopsitorie (pătrat)
+  schimb: null, // mașina la schimb (pătrat)
+};
 
 /** Doar slug-urile din conținut există; orice alt URL → 404 (export static). */
 export const dynamicParams = false;
@@ -64,6 +81,11 @@ export default async function DaunaAsiguratorPage({
   const campaign = `daune-${a.slug}`;
   const butonHero = `${campaign}-hero`;
   const butonJos = `${campaign}-jos`;
+  const butonMijloc = `${campaign}-mijloc`;
+  const butonCard = `${campaign}-card`;
+  const oreDaune =
+    site.programDepartamente.find((d) => d.departament === "Constatare daune")?.ore ??
+    site.program[0].ore;
   const tinta = { tip: "daune" as const };
   const faq = [...a.faq, ...faqGeneral(a.nume)];
   const altii = asiguratori.filter((x) => x.slug !== a.slug);
@@ -112,20 +134,8 @@ export default async function DaunaAsiguratorPage({
             </nav>
 
             {/* 1. Chenar alb: logo (doar cu showLogo) sau numele asigurătorului */}
-            <div className="inline-flex min-h-14 items-center rounded-xl bg-white px-5 py-2.5 shadow-lg sm:mt-7 sm:min-h-[4.5rem] sm:px-7 sm:py-3">
-              {a.showLogo && a.logo ? (
-                <Image
-                  src={a.logo.src}
-                  alt={a.nume}
-                  width={a.logo.latime}
-                  height={a.logo.inaltime}
-                  className="h-9 w-auto sm:h-12"
-                />
-              ) : (
-                <span className="font-display text-xl font-extrabold uppercase tracking-wide text-antracit sm:text-3xl">
-                  {a.nume}
-                </span>
-              )}
+            <div className="sm:mt-7">
+              <ChenarAsigurator a={a} />
             </div>
 
             {/* 2. H1 */}
@@ -135,7 +145,7 @@ export default async function DaunaAsiguratorPage({
 
             {/* 3. Subtitlu */}
             <p className="mt-3 text-base font-semibold text-white/85 sm:mt-4 sm:text-lg">
-              Service partener {a.nume} · decontare directă · mașină la schimb
+              Reparații pe dosar de daună {a.nume} · mașină la schimb
             </p>
 
             {/* 4–5. Apel (principal), apoi programare (secundar), unul sub altul */}
@@ -162,115 +172,190 @@ export default async function DaunaAsiguratorPage({
         </div>
       </section>
 
+      {/* 1. Centru daune + programare online */}
       <section className="bg-bg">
-        <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
-          <p className="text-lg leading-relaxed text-ink">{a.intro}</p>
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+          <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto_1.1fr] lg:gap-12">
+            <div>
+              <ChenarAsigurator a={a} peDeschis />
+              <h2 className="mt-6 text-3xl font-extrabold uppercase leading-tight text-ink sm:text-4xl">
+                Centru daune {a.nume}
+              </h2>
+              <p className="mt-1 font-display text-xl font-semibold uppercase tracking-wide text-accent">
+                București · Sector 3
+              </p>
+              <p className="mt-4 text-ink">{a.intro}</p>
+              <ul className="mt-6 space-y-4">
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="font-semibold text-ink">
+                    Luni–Vineri {oreDaune}; Sâmbătă {site.programWeekend.sambata}
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="text-ink">Online, din formularul de programare alăturat</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="text-ink">
+                    Telefonic, la{" "}
+                    <PhoneLink
+                      sursa={butonMijloc}
+                      className="whitespace-nowrap font-semibold text-accent hover:underline"
+                    />
+                  </span>
+                </li>
+              </ul>
+            </div>
 
-          {/* Ce facem noi */}
-          <h2 className="mt-12 text-2xl font-bold uppercase text-ink">
-            Ce facem noi pentru tine
-          </h2>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-3">
-            <Card icon="dosar" titlu="Deschidem dosarul de daună">
-              Facem avizarea la {a.nume}, completăm actele și urmărim dosarul până la
-              aprobarea devizului.
-            </Card>
-            <Card icon="cheie" titlu="Reparăm mașina">
-              Tinichigerie, vopsitorie și mecanică în service-ul nostru, pe devizul
-              aprobat de {a.nume}.
-            </Card>
-            <Card icon="masina" titlu="Îți dăm mașină la schimb">
-              Cât timp mașina ta e la noi în reparație, primești una la schimb și nu
-              rămâi pe jos.
-            </Card>
-          </ul>
+            <Imagine
+              src={IMAGINI.telefon}
+              eticheta="Telefon cu formularul de programare"
+              className="mx-auto hidden aspect-[9/18] w-48 rounded-[2rem] sm:block lg:w-52"
+            />
 
-          {/* Pași */}
-          <h2 className="mt-12 text-2xl font-bold uppercase text-ink">
-            De la accident la mașina reparată
-          </h2>
-          <ol className="mt-6 overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+            <div id="programare" className="scroll-mt-28">
+              <ProgramareDaunaCard campaign={campaign} buton={butonCard} target={tinta} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Accident */}
+      <section className="border-y border-line bg-surface">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
+          <div>
+            <h2 className="text-3xl font-extrabold uppercase leading-tight text-ink sm:text-4xl">
+              Mașina ta a fost implicată într-un accident?
+            </h2>
+            <a
+              href="#programare"
+              className="mt-3 inline-block font-display text-xl font-semibold uppercase tracking-wide text-accent hover:underline"
+            >
+              Programează-te la constatare →
+            </a>
+            <ul className="mt-6 space-y-4">
+              {[
+                <>
+                  Constatare, dosar de daună, reparație și mașină la schimb —{" "}
+                  <strong>totul într-un singur loc</strong>, în Sector 3.
+                </>,
+                <>
+                  Facem noi avizarea la {a.nume} și pregătim dosarul, pe baza constatării
+                  amiabile sau a actului de la Poliție.
+                </>,
+                <>
+                  După avizare, programăm constatarea la ziua și ora care ți se potrivesc.
+                </>,
+                <>
+                  Ne poți anunța dauna telefonic: Luni–Vineri {oreDaune}, Sâmbătă{" "}
+                  {site.programWeekend.sambata}.
+                </>,
+              ].map((text, i) => (
+                <li key={i} className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="leading-relaxed text-ink">{text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Imagine
+            src={IMAGINI.formular}
+            eticheta="Formularul de constatare amiabilă"
+            className="aspect-[4/3] w-full rounded-xl"
+          />
+        </div>
+      </section>
+
+      {/* 3. Centru constatări și mașini la schimb */}
+      <section className="bg-bg">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+          <div className="text-center">
+            <h2 className="text-3xl font-extrabold uppercase leading-tight text-ink sm:text-4xl">
+              Centru constatări și mașini la schimb
+            </h2>
+            <p className="mt-2 text-muted">
+              Reparații pe dosar de daună și mobilitate — totul într-un singur loc
+            </p>
+          </div>
+          <ul className="mt-10 grid gap-6 md:grid-cols-3">
             {[
               {
-                titlu: "Ne suni după accident",
-                text: `Ne spui ce s-a întâmplat și îți confirmăm ce acte să ai la tine. Nu e nevoie să cauți tu pe cine să suni la ${a.nume}.`,
+                img: IMAGINI.constatare,
+                eticheta: "Constatare & diagnoză",
+                titlu: "Verificăm fiecare detaliu înainte de reparație",
+                text: `Constatăm avariile și pregătim devizul pentru dosarul de daună ${a.nume}.`,
               },
               {
-                titlu: `Deschidem dosarul la ${a.nume}`,
-                text: "Facem avizarea, programăm constatarea și pregătim devizul de reparație.",
+                img: IMAGINI.vopsitorie,
+                eticheta: "Tinichigerie & vopsitorie",
+                titlu: "Caroseria, readusă la forma din fabrică",
+                text: "Îndreptare, pregătire și vopsire în cabină cu uscare controlată, cu potrivire computerizată a culorii.",
               },
               {
-                titlu: "Reparăm mașina",
-                text: `După ce ${a.nume} aprobă devizul, începem reparația. Între timp conduci mașina la schimb.`,
+                img: IMAGINI.schimb,
+                eticheta: "Mașină la schimb",
+                titlu: "Nu rămâi pe jos",
+                text: "Cât timp mașina ta e în reparație, conduci una de la noi.",
               },
-              {
-                titlu: "Ridici mașina reparată",
-                text: `Reparația e acoperită din dosarul de daună, conform devizului aprobat de ${a.nume}.`,
-              },
-            ].map((pas, i) => (
-              <li key={pas.titlu} className="flex gap-4 border-b border-line p-5 last:border-b-0">
-                <span
-                  aria-hidden
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-antracit font-display text-base font-bold text-accent-light"
-                >
-                  {i + 1}
-                </span>
-                <div className="min-w-0">
-                  <h3 className="font-display text-lg font-semibold uppercase tracking-wide text-ink">
-                    {pas.titlu}
-                  </h3>
-                  <p className="mt-1 text-muted">{pas.text}</p>
+            ].map((c) => (
+              <li
+                key={c.eticheta}
+                className="overflow-hidden rounded-xl border border-line bg-surface shadow-card"
+              >
+                <Imagine src={c.img} eticheta={c.eticheta} className="aspect-[4/3] w-full md:aspect-square" />
+                <div className="p-6 text-center">
+                  <p className="font-display text-sm font-semibold uppercase tracking-[0.15em] text-muted">
+                    {c.eticheta}
+                  </p>
+                  <h3 className="mt-2 text-xl font-bold text-ink">{c.titlu}</h3>
+                  <p className="mt-2 text-muted">{c.text}</p>
                 </div>
               </li>
             ))}
-          </ol>
+          </ul>
+        </div>
+      </section>
 
-          {/* Acte */}
-          <h2 className="mt-12 text-2xl font-bold uppercase text-ink">
-            Actele necesare la un dosar RCA
+      {/* 4. Avizare + acte + FAQ */}
+      <section className="border-t border-line bg-surface">
+        <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
+          <h2 className="text-3xl font-extrabold uppercase leading-tight text-ink sm:text-4xl">
+            Avizare daune rapid și simplu
           </h2>
-          <ul className="mt-6 space-y-3">
-            {acteDosarRca.map((act) => (
-              <li key={act} className="flex items-start gap-3">
+          <ul className="mt-6 space-y-4">
+            {[
+              "Programarea constatării se face telefonic sau online, din formularul de mai sus.",
+              "Te ajutăm să verifici dacă ai completat corect constatarea amiabilă, ca să nu se amâne constatarea.",
+              "Repari mașina în același loc în care se deschide dosarul de daună. Economisești timp și drumuri.",
+            ].map((t) => (
+              <li key={t} className="flex items-start gap-3">
                 <CheckIcon />
-                <span className="text-ink">{act}</span>
+                <span className="leading-relaxed text-ink">{t}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-sm text-muted">
-            Lista poate varia de la caz la caz. La telefon îți confirmăm exact ce să aduci,
-            ca să nu faci drumuri în plus.
-          </p>
 
-          {/* Cum avizezi */}
-          <h2 className="mt-12 text-2xl font-bold uppercase text-ink">
-            Cum avizezi dauna la {a.nume}
-          </h2>
-          <div className="mt-6 rounded-xl border border-line bg-surface p-6 shadow-card">
-            <p className="text-ink">
-              <strong>Cel mai simplu:</strong> ne suni la{" "}
-              <span className="whitespace-nowrap font-semibold">{site.contact.telefonAfisat}</span>{" "}
-              și facem noi avizarea la {a.nume}, ca parte din dosarul de daună.
-            </p>
-
+          {/* Avizare direct la asigurător — date verificate pe site-ul oficial */}
+          <div className="mt-10 rounded-xl border border-line bg-bg p-6">
+            <h3 className="font-display text-xl font-semibold uppercase tracking-wide text-ink">
+              Vrei să avizezi singur la {a.nume}?
+            </h3>
             {a.avizare.canale.length > 0 ? (
-              <>
-                <p className="mt-5 text-ink">Dacă preferi să avizezi singur, {a.nume} oferă:</p>
-                <ul className="mt-3 space-y-2">
-                  {a.avizare.canale.map((c) => (
-                    <li key={c} className="flex items-start gap-3">
-                      <CheckIcon />
-                      <span className="text-ink">{c}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
+              <ul className="mt-4 space-y-2">
+                {a.avizare.canale.map((c) => (
+                  <li key={c} className="flex items-start gap-3">
+                    <CheckIcon />
+                    <span className="text-ink">{c}</span>
+                  </li>
+                ))}
+              </ul>
             ) : (
-              <p className="mt-5 text-ink">
+              <p className="mt-4 text-ink">
                 Canalele de avizare {a.nume} pentru România ți le confirmăm la telefon.
               </p>
             )}
-
             {(a.avizare.formularOnline || a.avizare.sursaUrl) && (
               <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-4 text-sm">
                 {a.avizare.formularOnline && (
@@ -300,27 +385,58 @@ export default async function DaunaAsiguratorPage({
             )}
           </div>
 
+          {/* Acte */}
+          <h3 className="mt-10 font-display text-xl font-semibold uppercase tracking-wide text-ink">
+            Actele necesare la un dosar RCA
+          </h3>
+          <ul className="mt-4 space-y-3">
+            {acteDosarRca.map((act) => (
+              <li key={act} className="flex items-start gap-3">
+                <CheckIcon />
+                <span className="text-ink">{act}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-sm text-muted">
+            Lista poate varia de la caz la caz. La telefon îți confirmăm exact ce să aduci,
+            ca să nu faci drumuri în plus.
+          </p>
+
           {/* FAQ */}
-          <h2 className="mt-12 text-2xl font-bold uppercase text-ink">Întrebări frecvente</h2>
-          <div className="mt-6 divide-y divide-line border-y border-line">
-            {faq.map((f) => (
-              <details key={f.intrebare} className="group py-2">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-display text-lg font-semibold uppercase tracking-wide text-ink">
+          <h2 className="mt-14 text-2xl font-bold uppercase text-ink">Întrebări frecvente</h2>
+          <div className="mt-6 space-y-3">
+            {faq.map((f, i) => (
+              <details
+                key={f.intrebare}
+                open={i === 0}
+                className="group overflow-hidden rounded-xl border border-line bg-surface"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-ink group-open:bg-bg">
                   {f.intrebare}
-                  <span
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                     aria-hidden
-                    className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-line text-muted transition-all group-open:rotate-45 group-open:border-accent group-open:text-accent"
+                    className="shrink-0 text-accent transition-transform group-open:rotate-180"
                   >
-                    +
-                  </span>
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
                 </summary>
-                <p className="pb-4 text-muted">{f.raspuns}</p>
+                <p className="border-t border-line px-5 py-4 leading-relaxed text-muted">
+                  {f.raspuns}
+                </p>
               </details>
             ))}
           </div>
 
           {/* Ceilalți asigurători — legături interne */}
-          <h2 className="mt-12 text-xl font-bold uppercase text-ink">
+          <h2 className="mt-14 text-xl font-bold uppercase text-ink">
             Daune la alți asigurători
           </h2>
           <ul className="mt-4 flex flex-wrap gap-2">
@@ -355,56 +471,62 @@ export default async function DaunaAsiguratorPage({
   );
 }
 
-type CardIcon = "dosar" | "cheie" | "masina";
-
-function Card({
-  icon,
-  titlu,
-  children,
-}: {
-  icon: CardIcon;
-  titlu: string;
-  children: React.ReactNode;
-}) {
-  const paths: Record<CardIcon, React.ReactNode> = {
-    dosar: (
-      <>
-        <rect x="6" y="4" width="12" height="17" rx="2" />
-        <path d="M9 4V3h6v1M9 10h6M9 14h6" />
-      </>
-    ),
-    cheie: <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" />,
-    masina: (
-      <>
-        <path d="M4 13l1.8-5A2 2 0 0 1 7.7 6.5h8.6a2 2 0 0 1 1.9 1.5L20 13" />
-        <path d="M2.5 13h19v3.5a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V13z" />
-        <circle cx="7.5" cy="17.5" r="1.6" />
-        <circle cx="16.5" cy="17.5" r="1.6" />
-      </>
-    ),
-  };
+/** Chenarul alb cu logo-ul asigurătorului (doar cu `showLogo`) sau cu numele lui. */
+function ChenarAsigurator({ a, peDeschis = false }: { a: Asigurator; peDeschis?: boolean }) {
   return (
-    <li className="rounded-xl border border-line bg-surface p-5 shadow-card">
-      <span className="grid h-12 w-12 place-items-center rounded-lg bg-accent/[0.08] text-accent ring-1 ring-accent/15">
-        <svg
-          width={26}
-          height={26}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden
-        >
-          {paths[icon]}
-        </svg>
+    <div
+      className={
+        "inline-flex min-h-14 items-center rounded-xl bg-white px-5 py-2.5 sm:min-h-[4.5rem] sm:px-7 sm:py-3 " +
+        (peDeschis ? "border border-line shadow-card" : "shadow-lg")
+      }
+    >
+      {a.showLogo && a.logo ? (
+        <Image
+          src={a.logo.src}
+          alt={a.nume}
+          width={a.logo.latime}
+          height={a.logo.inaltime}
+          className="h-9 w-auto sm:h-12"
+        />
+      ) : (
+        <span className="font-display text-xl font-extrabold uppercase tracking-wide text-antracit sm:text-3xl">
+          {a.nume}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Imagine de conținut; cât timp `src` e `null`, arată un loc gol marcat (contur
+ * punctat), ca să se vadă unde vine poza. Pozele se completează în `IMAGINI`.
+ */
+function Imagine({
+  src,
+  eticheta,
+  className = "",
+}: {
+  src: string | null;
+  eticheta: string;
+  className?: string;
+}) {
+  if (src) {
+    return (
+      <div className={`relative overflow-hidden ${className}`}>
+        <Image src={src} alt={eticheta} fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
+      </div>
+    );
+  }
+  return (
+    <div
+      className={`grid place-items-center border-2 border-dashed border-line bg-bg p-4 text-center text-sm text-muted ${className}`}
+    >
+      <span>
+        Imagine:
+        <br />
+        {eticheta}
       </span>
-      <h3 className="mt-4 font-display text-lg font-semibold uppercase tracking-wide text-ink">
-        {titlu}
-      </h3>
-      <p className="mt-1 text-muted">{children}</p>
-    </li>
+    </div>
   );
 }
 
