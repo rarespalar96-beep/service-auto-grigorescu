@@ -16,6 +16,11 @@ const varianteDupaTon: Record<Tone, BtnVariant> = {
 interface Props {
   /** Identifică pagina-sursă pentru UTM (ex. "home", "servicii-frane"). */
   campaign: string;
+  /**
+   * Parametrul `buton` din GA4 (`click_programare`), dacă trebuie să difere de
+   * `campaign` — ex. UTM „daune-omniasig", dar butonul „daune-omniasig-hero".
+   */
+  buton?: string;
   /** Unde aterizează pe gatadedrum (secțiune + categorie); implicit pagina generală. */
   target?: BookingTarget;
   tone?: Tone;
@@ -26,6 +31,7 @@ interface Props {
 
 export default function BookingButton({
   campaign,
+  buton,
   target,
   tone = "dark",
   size = "md",
@@ -36,7 +42,7 @@ export default function BookingButton({
     <a
       href={bookingUrl(campaign, target)}
       {...externalLinkAttrs}
-      onClick={() => trackProgramare(campaign)}
+      onClick={() => trackProgramare(buton ?? campaign)}
       className={btn(varianteDupaTon[tone], size, className)}
     >
       {children ?? "Programează-te"}

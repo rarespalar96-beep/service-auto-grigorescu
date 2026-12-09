@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { site } from "@/content/site";
 import { servicii } from "@/content/servicii";
 import { articole } from "@/content/blog";
+import { asiguratori } from "@/content/asiguratori";
 
 // Necesar cu `output: export` — generat static la build.
 export const dynamic = "force-static";
@@ -44,5 +45,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.5,
   }));
 
-  return [...statice, ...serviciiEntries, ...blogEntries];
+  const asiguratoriEntries: MetadataRoute.Sitemap = asiguratori.map((a) => ({
+    url: `${base}/constatare-daune/${a.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
+  return [...statice, ...serviciiEntries, ...asiguratoriEntries, ...blogEntries];
 }

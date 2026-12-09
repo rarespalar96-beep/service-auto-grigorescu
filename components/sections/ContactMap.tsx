@@ -7,13 +7,28 @@ import CallButton from "@/components/cta/CallButton";
 import LazyMap from "@/components/integrations/LazyMap";
 import Placeholder from "@/components/ui/Placeholder";
 import ProgramDepartamente from "@/components/sections/ProgramDepartamente";
+import type { BookingTarget } from "@/lib/links";
+
+interface Props {
+  /** UTM `utm_campaign` pentru butonul de programare. */
+  campaign?: string;
+  /** Parametrul `buton` din GA4 pentru ambele butoane (implicit = `campaign`). */
+  buton?: string;
+  bookingTarget?: BookingTarget;
+  bookingLabel?: string;
+}
 
 /**
  * Contact + program + hartă.
  * NOTĂ: embed-ul Google Maps lazy-loaded se integrează în Faza 3 (înlocuiește
  * `MapPlaceholder`). Butonul „Vezi indicații" funcționează deja.
  */
-export default function ContactMap() {
+export default function ContactMap({
+  campaign = "home-contact",
+  buton,
+  bookingTarget,
+  bookingLabel = "Programează-te online",
+}: Props = {}) {
   return (
     <section id="contact" className="bg-antracit text-ink-invert">
       <div className="gauge-rule" aria-hidden />
@@ -51,7 +66,7 @@ export default function ContactMap() {
             </Rand>
 
             <Rand termen="Telefon">
-              <PhoneLink sursa="contact" className="text-ink-invert hover:text-accent" />
+              <PhoneLink sursa={buton ?? "contact"} className="text-ink-invert hover:text-accent" />
             </Rand>
 
             <Rand termen="Email">
@@ -70,8 +85,10 @@ export default function ContactMap() {
           </dl>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <BookingButton campaign="home-contact">Programează-te online</BookingButton>
-            <CallButton sursa="home-contact" tone="dark" />
+            <BookingButton campaign={campaign} buton={buton} target={bookingTarget}>
+              {bookingLabel}
+            </BookingButton>
+            <CallButton sursa={buton ?? campaign} tone="dark" />
           </div>
         </div>
 

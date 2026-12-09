@@ -3,9 +3,9 @@
  * auto (RCA), constatare cu asigurătorul, devize și reparații prin
  * asigurare.
  *
- * Descrierile/pașii/FAQ sunt șablon editabil. Pagina NU listează asigurători
- * anume — textul din `app/constatare-daune/page.tsx` spune că lucrăm cu toate
- * companiile de asigurări.
+ * Descrierile/pașii/FAQ sunt șablon editabil. Pagina listează asigurătorii cu
+ * convenție de decontare directă (din `content/asiguratori.ts`, fiecare cu pagina
+ * lui) și spune că lucrăm oricum cu toate companiile de asigurări.
  */
 
 export interface PasConstatare {

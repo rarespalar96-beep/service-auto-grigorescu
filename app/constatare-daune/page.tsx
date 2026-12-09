@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { site } from "@/content/site";
 import { isTbd, orTbd } from "@/content/_placeholder";
 import { constatareDaune } from "@/content/constatareDaune";
 import type { DauneIcon } from "@/content/constatareDaune";
+import { asiguratori } from "@/content/asiguratori";
 import PageHeader from "@/components/ui/PageHeader";
 import Placeholder from "@/components/ui/Placeholder";
 import BookingButton from "@/components/cta/BookingButton";
@@ -97,15 +99,36 @@ export default function ConstatareDaunePage() {
               </p>
             </div>
 
-            {/* Asigurători */}
+            {/* Asigurători — linkuri spre paginile dedicate fiecărui asigurător */}
             <h2 className="mt-12 text-2xl font-bold uppercase text-ink">
-              Asigurători
+              Lucrăm cu toți acești asigurători
             </h2>
-            <div className="mt-6 flex items-start gap-3 rounded-xl border border-line bg-surface p-5 shadow-card">
+            <p className="mt-4 text-ink">
+              Avem convenție de decontare directă cu asigurătorii de mai jos: factura
+              merge direct la ei, nu la tine. Alege-l pe cel la care e polița RCA a
+              vinovatului.
+            </p>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              {asiguratori.map((a) => (
+                <li key={a.slug}>
+                  <Link
+                    href={`/constatare-daune/${a.slug}`}
+                    className="group flex items-center justify-between gap-3 rounded-lg border border-line bg-surface px-5 py-4 shadow-card transition hover:border-accent"
+                  >
+                    <span className="font-display text-lg font-semibold uppercase tracking-wide text-ink group-hover:text-accent">
+                      Daună {a.nume}
+                    </span>
+                    <span aria-hidden className="text-accent">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex items-start gap-3 rounded-xl border border-line bg-surface p-5 shadow-card">
               <CheckIcon />
               <p className="text-ink">
-                Lucrăm cu toate companiile de asigurări. Indiferent de unde ai RCA-ul, te
-                ajutăm cu dosarul de daună — de la constatare până la reparație.
+                Asigurătorul tău nu e în listă? Lucrăm cu toate companiile de asigurări.
+                Indiferent de unde ai RCA-ul, te ajutăm cu dosarul de daună — de la
+                constatare până la reparație.
               </p>
             </div>
 
