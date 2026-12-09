@@ -14,8 +14,8 @@
  *    FAQ) vin DOAR de pe site-ul oficial al acestuia, cu URL-ul sursei în
  *    `avizare.sursaUrl`. Ce nu e confirmat rămâne `null` + comentariu TODO.
  *  - Verificat direct pe site-urile oficiale la 2026-12-09.
- *  - Fără logo-uri descărcate: numele apare ca text/badge. `showLogo` rămâne
- *    `false` până avem logo-uri cu drept de folosire (vezi `logo`).
+ *  - Fără logo-uri descărcate de noi: logo-ul apare doar când proprietarul
+ *    site-ului ni-l trimite (`showLogo: true`); altfel numele apare ca text.
  */
 
 export interface IntrebareFaq {
@@ -30,10 +30,10 @@ export interface Asigurator {
   nume: string;
   /** Denumirea juridică, exact cum apare pe site-ul oficial; `null` = negăsită. */
   denumireOficiala: string | null;
-  /** Pregătit pentru mai târziu: afișăm logo-ul doar când `showLogo` e true. */
+  /** Afișăm logo-ul doar când `showLogo` e true și `logo` e completat. */
   showLogo: boolean;
-  /** Calea logo-ului în /public, când îl vom avea (nu e folosit încă). */
-  logo: string | null;
+  /** Logo-ul din /public, cu dimensiunile fișierului (pentru raportul de aspect). */
+  logo: { src: string; latime: number; inaltime: number } | null;
   /** Meta description proprie (≈150–160 caractere). */
   metaDescriere: string;
   /** Paragraful de sub hero — text propriu fiecărui asigurător. */
@@ -139,8 +139,9 @@ export const asiguratori: Asigurator[] = [
     nume: "Omniasig",
     // Cum apare pe site (fără forma juridică); TODO: confirmă sufixul „S.A.".
     denumireOficiala: "OMNIASIG Vienna Insurance Group",
-    showLogo: false,
-    logo: null,
+    // Logo primit de la proprietarul site-ului (decupat din fișierul trimis).
+    showLogo: true,
+    logo: { src: "/images/asiguratori/omniasig.png", latime: 241, inaltime: 77 },
     metaDescriere:
       "Daună Omniasig RCA în București? Facem constatarea, dosarul și reparația " +
       "mașinii în Sector 3. Mașină la schimb cât stă a ta în service.",

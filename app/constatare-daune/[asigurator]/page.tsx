@@ -79,47 +79,29 @@ export default async function DaunaAsiguratorPage({
         ])}
       />
 
-      {/* HERO — fotografie pe tot fundalul (aliniată la dreapta, ca formularul de
-          constatare să rămână vizibil pe mobil), gradient întunecat peste stânga.
-          Pe mobil: chenar + H1 + subtitlu + butonul de apel încap fără scroll,
-          deasupra bannerului de cookie și a barei fixe. */}
+      {/* HERO — textul pe stânga, pe fundal plin; fotografia pe dreapta, fără să
+          se suprapună cu textul. Pe mobil: textul întâi (apelul se vede fără
+          scroll, și cu bannerul de cookie deschis), fotografia dedesubt. */}
       <section className="relative overflow-hidden bg-antracit text-ink-invert">
-        <Image
-          src={HERO_FUNDAL}
-          alt=""
-          fill
-          loading="eager"
-          fetchPriority="high"
-          sizes="100vw"
-          aria-hidden
-          className="pointer-events-none object-cover object-[78%_center]"
-        />
-        {/* Gradient negru 90% → transparent. Pe mobil textul ocupă toată lățimea,
-            deci gradientul o acoperă toată; de la md, doar jumătatea stângă. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-black/90 via-black/75 to-black/30 md:w-[62%] md:via-black/70 md:to-transparent"
-        />
+        <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:py-14 lg:flex lg:min-h-[560px] lg:flex-col lg:justify-center lg:py-16">
+          <div className="lg:w-1/2 lg:pr-10">
+            <nav aria-label="Breadcrumb" className="hidden text-sm text-white/70 sm:block">
+              <Link href="/" className="hover:text-accent">Acasă</Link>
+              <span className="mx-2" aria-hidden>/</span>
+              <Link href="/constatare-daune" className="hover:text-accent">Constatare daune</Link>
+              <span className="mx-2" aria-hidden>/</span>
+              <span className="text-white">Daună {a.nume}</span>
+            </nav>
 
-        <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:py-16 lg:flex lg:min-h-[600px] lg:flex-col lg:justify-center lg:py-20">
-          <nav aria-label="Breadcrumb" className="hidden text-sm text-white/75 sm:block">
-            <Link href="/" className="hover:text-accent">Acasă</Link>
-            <span className="mx-2" aria-hidden>/</span>
-            <Link href="/constatare-daune" className="hover:text-accent">Constatare daune</Link>
-            <span className="mx-2" aria-hidden>/</span>
-            <span className="text-white">Daună {a.nume}</span>
-          </nav>
-
-          <div className="max-w-xl sm:mt-8">
             {/* 1. Chenar alb: logo (doar cu showLogo) sau numele asigurătorului */}
-            <div className="inline-flex min-h-12 items-center rounded-xl bg-white px-4 py-2 shadow-lg sm:min-h-16 sm:px-6">
+            <div className="inline-flex min-h-14 items-center rounded-xl bg-white px-5 py-2.5 shadow-lg sm:mt-7 sm:min-h-[4.5rem] sm:px-7 sm:py-3">
               {a.showLogo && a.logo ? (
                 <Image
-                  src={a.logo}
+                  src={a.logo.src}
                   alt={a.nume}
-                  width={200}
-                  height={64}
-                  className="h-8 w-auto sm:h-11"
+                  width={a.logo.latime}
+                  height={a.logo.inaltime}
+                  className="h-9 w-auto sm:h-12"
                 />
               ) : (
                 <span className="font-display text-xl font-extrabold uppercase tracking-wide text-antracit sm:text-3xl">
@@ -129,17 +111,17 @@ export default async function DaunaAsiguratorPage({
             </div>
 
             {/* 2. H1 */}
-            <h1 className="mt-4 text-[2.1rem] font-extrabold uppercase leading-[1.05] text-white sm:mt-6 sm:text-6xl lg:text-[4rem]">
+            <h1 className="mt-4 text-[2.1rem] font-extrabold uppercase leading-[1.05] text-white sm:mt-6 sm:text-5xl lg:text-[3.5rem]">
               Constatări daune {a.nume}
             </h1>
 
             {/* 3. Subtitlu */}
-            <p className="mt-3 text-base font-semibold text-white/90 sm:mt-5 sm:text-xl">
+            <p className="mt-3 text-base font-semibold text-white/85 sm:mt-4 sm:text-lg">
               Service partener {a.nume} · decontare directă · mașină la schimb
             </p>
 
             {/* 4–5. Apel (principal), apoi programare (secundar), unul sub altul */}
-            <div className="mt-5 flex flex-col items-stretch gap-3 sm:mt-8 sm:items-start">
+            <div className="mt-5 flex flex-col items-stretch gap-3 sm:mt-7 sm:items-start">
               <CallButton
                 sursa={butonHero}
                 tone="dark"
@@ -159,6 +141,21 @@ export default async function DaunaAsiguratorPage({
               </BookingButton>
             </div>
           </div>
+        </div>
+
+        {/* Fotografia: bandă sub text pe mobil, jumătatea dreaptă pe desktop.
+            Aliniată la dreapta, ca formularul de constatare să rămână în cadru. */}
+        <div className="relative h-56 sm:h-80 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-1/2">
+          <Image
+            src={HERO_FUNDAL}
+            alt=""
+            fill
+            loading="eager"
+            fetchPriority="high"
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            aria-hidden
+            className="pointer-events-none object-cover object-[72%_center]"
+          />
         </div>
       </section>
 
