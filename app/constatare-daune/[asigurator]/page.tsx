@@ -27,8 +27,8 @@ import { faqLd, breadcrumbLd } from "@/lib/jsonld";
 
 type Params = { asigurator: string };
 
-/** Fundalul hero-ului. TODO: înlocuiește cu poza dedicată paginilor de daune. */
-const HERO_FUNDAL = "/hero/service-fundal.jpg";
+/** Fundalul hero-ului (WebP, ~110 KB): constatare amiabilă pe portbagaj. */
+const HERO_FUNDAL = "/images/hero-daune.webp";
 
 /** Doar slug-urile din conținut există; orice alt URL → 404 (export static). */
 export const dynamicParams = false;
@@ -50,11 +50,6 @@ export async function generateMetadata({
     description: a.metaDescriere,
     alternates: { canonical: `/constatare-daune/${a.slug}` },
   };
-}
-
-/** „Bulevardul Nicolae Grigorescu 46-48, Sector 3" → „Bd. Nicolae Grigorescu 46-48". */
-function adresaScurta(): string {
-  return site.contact.adresa.split(",")[0].replace(/^Bulevardul\s+/, "Bd. ");
 }
 
 export default async function DaunaAsiguratorPage({
@@ -84,52 +79,72 @@ export default async function DaunaAsiguratorPage({
         ])}
       />
 
-      {/* HERO — mare, ca pe homepage (poză de fundal + voal), dar compact pe mobil:
-          H1 + subtitlu + ambele butoane încap deasupra bannerului de cookie și a
-          barei fixe, fără scroll. */}
-      <section className="relative overflow-hidden bg-blueprint text-ink-invert">
+      {/* HERO — fotografie pe tot fundalul (aliniată la dreapta, ca formularul de
+          constatare să rămână vizibil pe mobil), gradient întunecat peste stânga.
+          Pe mobil: chenar + H1 + subtitlu + butonul de apel încap fără scroll,
+          deasupra bannerului de cookie și a barei fixe. */}
+      <section className="relative overflow-hidden bg-antracit text-ink-invert">
         <Image
           src={HERO_FUNDAL}
           alt=""
           fill
-          priority
+          loading="eager"
+          fetchPriority="high"
           sizes="100vw"
           aria-hidden
-          className="pointer-events-none scale-110 object-cover opacity-40 blur-[6px]"
+          className="pointer-events-none object-cover object-[78%_center]"
         />
+        {/* Gradient negru 90% → transparent. Pe mobil textul ocupă toată lățimea,
+            deci gradientul o acoperă toată; de la md, doar jumătatea stângă. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-antracit via-antracit/90 to-antracit/60"
+          className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-black/90 via-black/75 to-black/30 md:w-[62%] md:via-black/70 md:to-transparent"
         />
-        <div className="accent-glow pointer-events-none absolute inset-0" aria-hidden />
 
-        <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:py-20 lg:flex lg:min-h-[560px] lg:flex-col lg:justify-center lg:py-24">
-          <nav aria-label="Breadcrumb" className="hidden text-sm text-muted-invert sm:block">
+        <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:py-16 lg:flex lg:min-h-[600px] lg:flex-col lg:justify-center lg:py-20">
+          <nav aria-label="Breadcrumb" className="hidden text-sm text-white/75 sm:block">
             <Link href="/" className="hover:text-accent">Acasă</Link>
             <span className="mx-2" aria-hidden>/</span>
             <Link href="/constatare-daune" className="hover:text-accent">Constatare daune</Link>
             <span className="mx-2" aria-hidden>/</span>
-            <span className="text-ink-invert">Daună {a.nume}</span>
+            <span className="text-white">Daună {a.nume}</span>
           </nav>
 
-          <div className="max-w-4xl sm:mt-8">
-            <p className="font-display text-xs font-extrabold uppercase tracking-widest text-accent-light sm:text-sm">
-              Reparații pe dosar de daună {a.nume}
-            </p>
-            <h1 className="mt-2 text-[1.7rem] font-extrabold uppercase leading-[1.1] sm:mt-4 sm:text-6xl sm:leading-[1.02] lg:text-[3.75rem]">
-              Daună {a.nume}? Reparăm mașina pe dosar, în Sector 3
+          <div className="max-w-xl sm:mt-8">
+            {/* 1. Chenar alb: logo (doar cu showLogo) sau numele asigurătorului */}
+            <div className="inline-flex min-h-12 items-center rounded-xl bg-white px-4 py-2 shadow-lg sm:min-h-16 sm:px-6">
+              {a.showLogo && a.logo ? (
+                <Image
+                  src={a.logo}
+                  alt={a.nume}
+                  width={200}
+                  height={64}
+                  className="h-8 w-auto sm:h-11"
+                />
+              ) : (
+                <span className="font-display text-xl font-extrabold uppercase tracking-wide text-antracit sm:text-3xl">
+                  {a.nume}
+                </span>
+              )}
+            </div>
+
+            {/* 2. H1 */}
+            <h1 className="mt-4 text-[2.1rem] font-extrabold uppercase leading-[1.05] text-white sm:mt-6 sm:text-6xl lg:text-[4rem]">
+              Constatări daune {a.nume}
             </h1>
-            <p className="mt-3 max-w-2xl text-sm font-semibold text-ink-invert/85 sm:mt-6 sm:text-lg">
-              Constatarea daunei se face la noi în service · Autorizat RAR ·{" "}
-              {adresaScurta()}
+
+            {/* 3. Subtitlu */}
+            <p className="mt-3 text-base font-semibold text-white/90 sm:mt-5 sm:text-xl">
+              Service partener {a.nume} · decontare directă · mașină la schimb
             </p>
 
-            <div className="mt-5 flex flex-col gap-3 sm:mt-9 sm:flex-row">
+            {/* 4–5. Apel (principal), apoi programare (secundar), unul sub altul */}
+            <div className="mt-5 flex flex-col items-stretch gap-3 sm:mt-8 sm:items-start">
               <CallButton
                 sursa={butonHero}
                 tone="dark"
-                size="lg"
-                eticheta="Sună acum"
+                size="xl"
+                eticheta="Sună"
                 className="w-full sm:w-auto"
               />
               <BookingButton
@@ -137,7 +152,7 @@ export default async function DaunaAsiguratorPage({
                 buton={butonHero}
                 target={tinta}
                 tone="dark"
-                size="lg"
+                size="md"
                 className="w-full sm:w-auto"
               >
                 Programează constatarea
