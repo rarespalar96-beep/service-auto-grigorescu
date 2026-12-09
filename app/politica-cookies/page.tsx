@@ -27,14 +27,14 @@ const necesare: RandCookie[] = [
     nume: "cookie-consent (localStorage)",
     furnizor: site.nume,
     scop:
-      "Reține alegerea ta (accept/refuz), data, versiunea politicii și ID-ul aleator al consimțământului.",
+      "Reține categoriile pe care le-ai ales (analiză, marketing), data, versiunea politicii și ID-ul aleator al consimțământului.",
     durata: "Până o ștergi din browser",
   },
   {
     nume: "Jurnal consimțământ (server)",
     furnizor: `${site.nume} (găzduit la Cloudflare)`,
     scop:
-      "Copie a alegerii tale (ID aleator, accept/refuz, versiunea politicii, data), fără IP, ca dovadă a consimțământului.",
+      "Copie a alegerii tale (ID aleator, categoriile acceptate sau refuzate, versiunea politicii, data), fără IP, ca dovadă a consimțământului.",
     durata: "3 ani",
   },
 ];
@@ -54,7 +54,7 @@ const analiza: RandCookie[] = [
   },
 ];
 
-const publicitate: RandCookie[] = [
+const marketing: RandCookie[] = [
   {
     nume: "_gcl_au",
     furnizor: "Google Ads",
@@ -119,32 +119,44 @@ export default function PoliticaCookiesPage() {
         folosit site-ul și cât de eficiente sunt reclamele noastre.
       </p>
 
-      <h2>Strict necesare</h2>
+      <h2>Cele trei categorii</h2>
       <p>
-        Nu necesită consimțământ. Fără ele nu am putea ține minte alegerea ta și nu am
-        putea dovedi, la nevoie, că am respectat-o.
+        La prima vizită îți arătăm o fereastră în care alegi separat fiecare categorie de
+        mai jos. Poți apăsa „Accept toate”, „Refuz” (doar cele strict necesare) sau
+        poți porni doar ce vrei și apăsa „Salvează preferințele”. Analiza și marketingul
+        sunt oprite până le pornești tu.
+      </p>
+
+      <h3>1. Strict necesare (mereu active)</h3>
+      <p>
+        Nu necesită consimțământ și nu pot fi oprite. Salvează doar alegerea ta de
+        consimțământ, ca să nu te întrebăm la fiecare vizită și să putem dovedi, la
+        nevoie, că am respectat-o.
       </p>
       <TabelCookie randuri={necesare} />
 
-      <h2>Analiză (Google Analytics 4)</h2>
+      <h3>2. Analiză: Google Analytics 4 (oprită din start)</h3>
       <p>
-        Se activează doar dacă apeși „Accept”. Ne arată, agregat, câte persoane vizitează
-        site-ul, ce pagini citesc și câte apasă pe butoanele de apel sau programare.
-        Datele statistice sunt păstrate de Google 14 luni, apoi șterse automat.
+        Se activează doar dacă pornești categoria „Analiză” sau apeși „Accept toate”. Ne
+        arată, agregat, câte persoane vizitează site-ul, ce pagini citesc și câte apasă
+        pe butoanele de apel sau programare. Datele statistice sunt păstrate de Google
+        14 luni, apoi șterse automat.
       </p>
       <TabelCookie randuri={analiza} />
 
-      <h2>Publicitate (Google Ads)</h2>
+      <h3>3. Marketing: Google Ads (oprit din start)</h3>
       <p>
-        Se activează doar dacă apeși „Accept”. Ne arată dacă reclamele Google aduc
-        apeluri și programări, ca să nu plătim pentru reclame care nu funcționează.
+        Se activează doar dacă pornești categoria „Marketing” sau apeși „Accept toate”.
+        Ne arată dacă reclamele Google aduc apeluri și programări, ca să nu plătim
+        pentru reclame care nu funcționează.
       </p>
-      <TabelCookie randuri={publicitate} />
+      <TabelCookie randuri={marketing} />
 
       <h2>Ce se întâmplă dacă refuzi</h2>
       <p>
-        Folosim Google Consent Mode v2. Până nu accepți, nu se salvează niciun cookie
-        Google în browserul tău. Google poate primi semnale anonime, fără cookie-uri și
+        Folosim Google Consent Mode v2. Pentru fiecare categorie pe care nu o pornești,
+        nu se salvează cookie-urile Google ale categoriei respective: fără „Analiză”, nu
+        apar cookie-urile _ga; fără „Marketing”, nu apar cookie-urile _gcl. Google poate primi semnale anonime, fără cookie-uri și
         fără identificatori (de ex. că a avut loc o vizită), pe care le folosește doar
         pentru estimări statistice agregate. Site-ul funcționează la fel, indiferent de
         alegere.
@@ -158,8 +170,10 @@ export default function PoliticaCookiesPage() {
       </p>
       <ul>
         <li>
-          Apasă „Setări cookie” în subsolul oricărei pagini și alege „Refuz”. Cookie-urile
-          Google deja create pe acest site se șterg imediat.
+          Apasă „Setări cookie” în subsolul oricărei pagini: fereastra se deschide cu
+          alegerile tale actuale. Oprește categoria dorită și apasă „Salvează
+          preferințele”, sau apasă „Refuz”. Cookie-urile Google ale categoriilor oprite,
+          deja create pe acest site, se șterg imediat.
         </li>
         <li>
           Poți șterge oricând cookie-urile și datele site-ului din setările browserului.

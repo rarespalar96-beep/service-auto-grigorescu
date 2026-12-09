@@ -1,22 +1,34 @@
 /**
- * Consimțământ cookie (GDPR) + Google Consent Mode v2.
+ * Consimțământ cookie (GDPR) + Google Consent Mode v2, pe categorii.
  *
- * Alegerea se salvează în localStorage ca `{ valoare, data, id, versiune }`. Implicit
- * (setat în scriptul inline din Analytics, înainte de gtag.js) toate cele 4 semnale
- * sunt „denied"; aici trimitem `consent update` la alegerea utilizatorului.
+ * Categorii: „Strict necesare" (mereu active — doar alegerea de consimțământ),
+ * „Analiză" (Google Analytics → analytics_storage) și „Marketing" (Google Ads →
+ * ad_storage, ad_user_data, ad_personalization). Analiza și marketingul sunt oprite
+ * din start.
+ *
+ * Alegerea se salvează în localStorage ca `{ analiza, marketing, data, id, versiune }`
+ * și e valabilă doar pe versiunea curentă a politicii (`esteActuala`).
+ * Implicit (setat în scriptul inline din Analytics, înainte de gtag.js) toate cele 4
+ * semnale sunt „denied"; aici trimitem `consent update` la alegerea utilizatorului.
  *
  * Dovada acordului (GDPR art. 7(1)): fiecare alegere e trimisă și la `/api/consent`
- * (Cloudflare Pages Function → D1), cu un ID aleator și versiunea politicii — fără IP
- * sau alte date de identificare. Vezi `functions/api/consent.js`.
+ * (Cloudflare Pages Function → D1), cu un ID aleator, categoriile alese și versiunea
+ * politicii — fără IP sau alte date de identificare. Vezi `functions/api/consent.js`.
  */
 import { CONSENT_KEY, VERSIUNE_POLITICA } from "@/lib/google";
 
 export { VERSIUNE_POLITICA };
 
-export type Consent = "accepted" | "rejected";
+/** Categoriile opționale. „Strict necesare" nu apar aici: sunt mereu active. */
+export interface Categorii {
+  analiza: boolean;
+  marketing: boolean;
+}
 
-export interface ConsentRecord {
-  valoare: Consent;
+export const TOATE: Categorii = { analiza: true, marketing: true };
+export const DOAR_NECESARE: Categorii = { analiza: false, marketing: false };
+
+export interface ConsentRecord extends Categorii {
   /** ISO 8601 — momentul alegerii. */
   data: string;
   /** ID aleator (UUID) al consimțământului — același și în jurnalul de pe server. */
@@ -28,8 +40,11 @@ export interface ConsentRecord {
 const EVENT_CHANGE = "consentchange";
 const EVENT_OPEN = "cookiesettingsopen";
 
-function esteConsent(v: unknown): v is Consent {
-  return v === "accepted" || v === "rejected";
+/** Formatul vechi (înainte de categorii): un singur „accepted"/„rejected" pentru tot. */
+function dinValoareVeche(v: unknown): Categorii | null {
+  if (v === "accepted") return TOATE;
+  if (v === "rejected") return DOAR_NECESARE;
+  return null;
 }
 
 export function getConsentRecord(): ConsentRecord | null {
@@ -37,17 +52,21 @@ export function getConsentRecord(): ConsentRecord | null {
   try {
     const raw = window.localStorage.getItem(CONSENT_KEY);
     if (!raw) return null;
-    // Format vechi: doar șirul „accepted"/„rejected", fără dată.
-    if (esteConsent(raw)) return { valoare: raw, data: "", id: "", versiune: "" };
-    const parsed = JSON.parse(raw) as Partial<ConsentRecord>;
-    return esteConsent(parsed.valoare)
-      ? {
-          valoare: parsed.valoare,
-          data: String(parsed.data ?? ""),
-          id: String(parsed.id ?? ""),
-          versiune: String(parsed.versiune ?? ""),
-        }
-      : null;
+    // Formatul cel mai vechi: doar șirul „accepted"/„rejected", fără dată.
+    const simplu = dinValoareVeche(raw);
+    if (simplu) return { ...simplu, data: "", id: "", versiune: "" };
+    const parsed = JSON.parse(raw) as Partial<ConsentRecord> & { valoare?: unknown };
+    const categorii =
+      typeof parsed.analiza === "boolean" && typeof parsed.marketing === "boolean"
+        ? { analiza: parsed.analiza, marketing: parsed.marketing }
+        : dinValoareVeche(parsed.valoare);
+    if (!categorii) return null;
+    return {
+      ...categorii,
+      data: String(parsed.data ?? ""),
+      id: String(parsed.id ?? ""),
+      versiune: String(parsed.versiune ?? ""),
+    };
   } catch {
     return null;
   }
@@ -55,23 +74,18 @@ export function getConsentRecord(): ConsentRecord | null {
 
 /**
  * Alegerea a fost făcută pe versiunea curentă a politicii? Alegerile vechi (fără
- * versiune sau pe altă versiune) cer o nouă alegere: politica s-a schimbat, iar
- * alegerile de dinainte de jurnal nu au nicio dovadă pe server.
+ * versiune sau pe altă versiune, inclusiv cele dinainte de categorii) cer o nouă
+ * alegere: politica s-a schimbat, iar Google rămâne pe „denied" până atunci.
  */
 export function esteActuala(r: ConsentRecord | null): r is ConsentRecord {
   return r !== null && r.versiune === VERSIUNE_POLITICA;
 }
 
-/** Alegerea valabilă (doar pe versiunea curentă a politicii); altfel `null`. */
-export function getConsent(): Consent | null {
-  const r = getConsentRecord();
-  return esteActuala(r) ? r.valoare : null;
-}
-
-export function setConsent(c: Consent): void {
+export function setConsent(c: Categorii): void {
   if (typeof window === "undefined") return;
   const record: ConsentRecord = {
-    valoare: c,
+    analiza: c.analiza,
+    marketing: c.marketing,
     data: new Date().toISOString(),
     // Același ID la schimbările ulterioare → jurnalul arată tot istoricul unui vizitator.
     id: getConsentRecord()?.id || genereazaId(),
@@ -83,8 +97,8 @@ export function setConsent(c: Consent): void {
     // Storage blocat (mod privat etc.) — alegerea se aplică doar pe sesiunea curentă.
   }
   trimiteInJurnal(record);
-  aplicaInGtag(c);
-  if (c === "rejected") stergeCookieGoogle();
+  aplicaInGtag(record);
+  stergeCookieGoogle(record);
   window.dispatchEvent(new Event(EVENT_CHANGE));
 }
 
@@ -109,7 +123,12 @@ function trimiteInJurnal(r: ConsentRecord): void {
     void fetch("/api/consent", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: r.id, valoare: r.valoare, versiune: r.versiune }),
+      body: JSON.stringify({
+        id: r.id,
+        analiza: r.analiza,
+        marketing: r.marketing,
+        versiune: r.versiune,
+      }),
       keepalive: true,
     }).catch(() => {});
   } catch {
@@ -117,27 +136,32 @@ function trimiteInJurnal(r: ConsentRecord): void {
   }
 }
 
-/** Consent Mode v2: toate cele 4 semnale granted/denied, după alegere. */
-function aplicaInGtag(c: Consent): void {
+/** Consent Mode v2: analiza → analytics_storage; marketingul → cele 3 semnale de reclame. */
+function aplicaInGtag(c: Categorii): void {
   if (typeof window.gtag !== "function") return;
-  const stare = c === "accepted" ? "granted" : "denied";
+  const stare = (da: boolean) => (da ? "granted" : "denied");
   window.gtag("consent", "update", {
-    ad_storage: stare,
-    analytics_storage: stare,
-    ad_user_data: stare,
-    ad_personalization: stare,
+    analytics_storage: stare(c.analiza),
+    ad_storage: stare(c.marketing),
+    ad_user_data: stare(c.marketing),
+    ad_personalization: stare(c.marketing),
   });
 }
 
 /**
- * La retragerea consimțământului, șterge cookie-urile first-party create de Google
- * (_ga, _ga_*, _gcl_*), pe domeniul curent și pe domeniul părinte.
+ * Pentru fiecare categorie refuzată (sau retrasă), șterge cookie-urile first-party
+ * create de Google: analiza → _ga, _ga_*, _gid, _gat; marketingul → _gcl_*. Pe
+ * domeniul curent și pe domeniul părinte.
  */
-function stergeCookieGoogle(): void {
+function stergeCookieGoogle(c: Categorii): void {
+  const tipare: RegExp[] = [];
+  if (!c.analiza) tipare.push(/^(_ga|_gid|_gat)/);
+  if (!c.marketing) tipare.push(/^_gcl_/);
+  if (tipare.length === 0) return;
   const nume = document.cookie
     .split(";")
-    .map((c) => c.split("=")[0].trim())
-    .filter((n) => /^(_ga|_gid|_gat|_gcl_)/.test(n));
+    .map((x) => x.split("=")[0].trim())
+    .filter((n) => tipare.some((t) => t.test(n)));
   if (nume.length === 0) return;
   const host = window.location.hostname;
   const domenii = ["", host, `.${host}`, `.${host.split(".").slice(-2).join(".")}`];
@@ -155,7 +179,7 @@ export function onConsentChange(cb: () => void): () => void {
   return () => window.removeEventListener(EVENT_CHANGE, cb);
 }
 
-/** Redeschide bannerul (link-ul „Setări cookie" din footer). */
+/** Redeschide fereastra de consimțământ (link-ul „Setări cookie" din footer). */
 export function openCookieSettings(): void {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new Event(EVENT_OPEN));

@@ -200,17 +200,18 @@ export default function PoliticaPage() {
           durata vizitei, tipul de dispozitiv, oraș aproximativ, clicuri pe butoanele de
           apel și programare. Scop: să înțelegem cum este folosit site-ul și să îl
           îmbunătățim. Temei: consimțământul tău (art. 6 alin. (1) lit. a GDPR), dat
-          prin butonul „Accept” din bannerul de cookie-uri.
+          prin categoria „Analiză” din fereastra de cookie-uri.
         </li>
         <li>
           <strong>Măsurarea reclamelor (Google Ads):</strong> dacă ai ajuns pe site
           dintr-o reclamă Google și dacă ai apăsat apoi pe apel sau programare. Scop:
           măsurarea eficienței reclamelor. Temei: consimțământul tău (art. 6 alin. (1)
-          lit. a GDPR).
+          lit. a GDPR), dat prin categoria „Marketing” din fereastra de cookie-uri.
         </li>
         <li>
           <strong>Jurnalul consimțământului:</strong> un cod aleator (ID de
-          consimțământ), alegerea ta (accept sau refuz), versiunea politicii și data. Nu
+          consimțământ), categoriile pe care le-ai acceptat sau refuzat, versiunea
+          politicii și data. Nu
           conține adresa IP sau alte date care să te identifice direct. Scop: să putem
           dovedi că am respectat alegerea ta. Temei: obligația legală de a demonstra
           consimțământul (art. 6 alin. (1) lit. c și art. 7 alin. (1) GDPR).
@@ -249,8 +250,8 @@ export default function PoliticaPage() {
       <p>
         Folosim stocare strict necesară pentru a ține minte alegerea ta și, doar cu
         acordul tău, cookie-uri de analiză și publicitate (Google Analytics, Google
-        Ads). Poți accepta sau refuza din bannerul afișat la prima vizită și îți poți
-        schimba alegerea oricând din „Setări cookie”, în subsolul paginii. Lista
+        Ads). Alegi separat fiecare categorie în fereastra afișată la prima vizită și
+        îți poți schimba alegerea oricând din „Setări cookie”, în subsolul paginii. Lista
         completă e în <Link href="/politica-cookies">politica de cookies</Link>. Harta
         Google Maps se încarcă doar după ce apeși pe ea.
       </p>
@@ -378,7 +379,7 @@ export default function PoliticaPage() {
         Putem actualiza această politică atunci când se schimbă serviciile noastre,
         furnizorii folosiți sau legislația. Data ultimei actualizări este afișată la
         începutul paginii. Dacă schimbarea privește cookie-urile, îți cerem din nou
-        acordul prin banner.
+        acordul prin fereastra de cookie-uri.
       </p>
     </LegalPage>
   );

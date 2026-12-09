@@ -10,8 +10,9 @@ import { GA_ID, GADS_ID, GOOGLE_ENABLED, CONSENT_KEY, VERSIUNE_POLITICA } from "
  *
  * Google: Consent Mode v2, modul avansat. Scriptul inline rulează ÎNAINTE de
  * gtag.js și setează implicit toate semnalele pe „denied"; dacă vizitatorul a
- * acceptat într-o vizită anterioară, pe versiunea curentă a politicii de cookies,
- * trimite imediat `consent update` „granted".
+ * acceptat o categorie într-o vizită anterioară, pe versiunea curentă a politicii de
+ * cookies, trimite imediat `consent update`
+ * „granted" pentru ea (analiza → analytics_storage, marketingul → semnalele de reclame).
  * Fără consimțământ, gtag nu scrie cookie-uri (doar ping-uri anonime).
  */
 export default function Analytics() {
@@ -45,18 +46,18 @@ export default function Analytics() {
 }
 
 function gtagInit(): string {
-  const granted =
-    "{ad_storage:'granted',analytics_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'}";
   const configs = [GA_ID, GADS_ID]
     .filter(Boolean)
     .map((id) => `gtag('config',${JSON.stringify(id)});`)
     .join("\n");
 
+  // Alegerea salvată { analiza, marketing, versiune }, valabilă doar pe versiunea
+  // curentă a politicii (vezi `esteActuala` din lib/consent.ts).
   return `window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments);}
 gtag('consent','default',{ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
 gtag('set','ads_data_redaction',true);
-try{var r=localStorage.getItem(${JSON.stringify(CONSENT_KEY)});var o=r&&r.charAt(0)==='{'?JSON.parse(r):null;if(o&&o.valoare==='accepted'&&o.versiune===${JSON.stringify(VERSIUNE_POLITICA)}){gtag('consent','update',${granted});}}catch(e){}
+try{var r=localStorage.getItem(${JSON.stringify(CONSENT_KEY)});var o=r&&r.charAt(0)==='{'?JSON.parse(r):null;if(o&&o.versiune===${JSON.stringify(VERSIUNE_POLITICA)}){var an=o.analiza===true;var mk=o.marketing===true;if(an||mk){var g=function(b){return b?'granted':'denied';};gtag('consent','update',{analytics_storage:g(an),ad_storage:g(mk),ad_user_data:g(mk),ad_personalization:g(mk)});}}}catch(e){}
 gtag('js',new Date());
 ${configs}`;
 }

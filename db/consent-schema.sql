@@ -9,13 +9,21 @@
   Comentariile sunt intenționat de tip bloc: consola D1 lipește totul pe un rând,
   iar un comentariu „--” ar transforma restul în comentariu.
 
-  Coloane: consent_id = UUID aleator din browser; valoare = accepted/rejected;
-  versiune = versiunea politicii de cookies; creat_la = ISO 8601, ora serverului (UTC).
+  Coloane: consent_id = UUID aleator din browser; valoare = accepted (cel puțin o
+  categorie opțională acceptată) / rejected (doar cele strict necesare);
+  analiza / marketing = 1 acceptat, 0 refuzat, NULL la înregistrările dinainte de
+  categorii; versiune = versiunea politicii de cookies; creat_la = ISO 8601, ora
+  serverului (UTC).
+
+  Baza există deja (creată cu varianta fără categorii)? Rulează doar
+  db/consent-migrare-categorii.sql.
 */
 CREATE TABLE IF NOT EXISTS consent_log (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   consent_id TEXT    NOT NULL,
   valoare    TEXT    NOT NULL CHECK (valoare IN ('accepted', 'rejected')),
+  analiza    INTEGER CHECK (analiza IN (0, 1)),
+  marketing  INTEGER CHECK (marketing IN (0, 1)),
   versiune   TEXT    NOT NULL,
   creat_la   TEXT    NOT NULL
 );

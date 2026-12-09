@@ -28,4 +28,4 @@ export const CONSENT_KEY = "cookie-consent";
  * până la noua alegere. Schimb-o (data modificării) DOAR la o schimbare de fond a
  * politicii de cookies sau a cookie-urilor folosite, nu la corecturi de text.
  */
-export const VERSIUNE_POLITICA = "2026-12-08";
+export const VERSIUNE_POLITICA = "2026-12-10";
