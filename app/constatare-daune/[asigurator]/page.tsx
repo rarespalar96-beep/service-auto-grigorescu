@@ -21,7 +21,7 @@ import { faqLd, breadcrumbLd } from "@/lib/jsonld";
 /**
  * Pagini de destinație „Daună [asigurător]" — reparații pe dosar de daună, una per
  * asigurător (vezi `content/asiguratori.ts`). Folosite pentru Google Ads și căutări
- * organice („daună Omniasig"). Fără mențiuni de parteneriat/convenție.
+ * organice („daună Viena Insurance"). Fără mențiuni de parteneriat/convenție.
  *
  * Tracking: butoanele trimit `click_telefon` / `click_programare` cu
  * `buton = daune-{slug}-hero` (sus), `daune-{slug}-mijloc` (telefonul din „Centru
@@ -355,52 +355,24 @@ export default async function DaunaAsiguratorPage({
             ))}
           </ul>
 
-          {/* Avizare direct la asigurător — date verificate pe site-ul oficial */}
+          {/* Avizarea o face service-ul; singurul formular afișat e al nostru */}
           <div className="mt-10 rounded-xl border border-line bg-bg p-6">
             <h3 className="font-display text-xl font-semibold uppercase tracking-wide text-ink">
-              Vrei să avizezi singur la {a.nume}?
+              Nu trebuie să avizezi singur la {a.nume}
             </h3>
-            {a.avizare.canale.length > 0 ? (
-              <ul className="mt-4 space-y-2">
-                {a.avizare.canale.map((c) => (
-                  <li key={c} className="flex items-start gap-3">
-                    <CheckIcon />
-                    <span className="text-ink">{c}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-4 text-ink">
-                Canalele de avizare {a.nume} pentru România ți le confirmăm la telefon.
-              </p>
-            )}
-            {(a.avizare.formularOnline || a.avizare.sursaUrl) && (
-              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-4 text-sm">
-                {a.avizare.formularOnline && (
-                  <a
-                    href={a.avizare.formularOnline}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    className="font-semibold text-accent hover:underline"
-                  >
-                    Formularul online {a.nume} →
-                  </a>
-                )}
-                {a.avizare.sursaUrl && (
-                  <a
-                    href={a.avizare.sursaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    className="text-muted underline hover:text-ink"
-                  >
-                    Sursa: pagina oficială de daune {a.nume}
-                  </a>
-                )}
-              </div>
-            )}
-            {a.denumireOficiala && (
-              <p className="mt-3 text-xs text-muted">Asigurător: {a.denumireOficiala}</p>
-            )}
+            <p className="mt-3 leading-relaxed text-ink">
+              Ne ocupăm noi de tot: avizarea, dosarul de daună, constatarea și reparația.
+            </p>
+            <div className="mt-5 border-t border-line pt-4 text-sm">
+              <a
+                href={site.formularDaune}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-accent hover:underline"
+              >
+                Formularul online →
+              </a>
+            </div>
           </div>
 
           {/* Acte */}

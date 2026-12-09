@@ -98,10 +98,10 @@ export const constatareDaune = {
       icon: "handshake",
     },
     {
-      nume: "Decontare directă",
+      nume: "Reparație pe dosar",
       descriere:
-        "Cu asigurătorii parteneri facturăm direct către ei — tu nu mai avansezi " +
-        "banii pentru reparație.",
+        "Reparăm mașina pe dosarul de daună, conform devizului aprobat de asigurător. " +
+        "Înainte să începem, îți spunem clar dacă ai ceva de plătit.",
       icon: "wallet",
     },
     {
@@ -122,10 +122,10 @@ export const constatareDaune = {
   /** Întrebări frecvente — șablon editabil. */
   faq: [
     {
-      intrebare: "Trebuie să plătesc eu reparația și apoi recuperez banii?",
+      intrebare: "Plătesc ceva pentru reparația pe dosarul de daună?",
       raspuns:
-        "Cu asigurătorii cu care avem decontare directă, nu. Facturăm direct către " +
-        "asigurător. În rest, te ghidăm pas cu pas în procesul de recuperare.",
+        "Reparația se face pe dosarul de daună, conform devizului aprobat de " +
+        "asigurător. Înainte să începem, îți spunem clar dacă ai ceva de plătit.",
     },
     {
       intrebare: "Cât durează tot procesul?",

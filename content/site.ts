@@ -112,6 +112,9 @@ export const site = {
     serviceId: "40",
   },
 
+  /** Formularul online de daune (în lucru) — singurul formular afișat pe paginile de daune. */
+  formularDaune: "https://clienti.servicegrigorescu.ro",
+
   google: {
     /**
      * Place ID din Google Business Profile — folosit ca `destination_place_id` în
