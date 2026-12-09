@@ -36,6 +36,12 @@ type Params = { asigurator: string };
 const HERO_FUNDAL = "/images/hero-daune.webp";
 
 /**
+ * TEST: `true` = fundal neîntunecat, textul din hero pus în chenare albe
+ * semi-transparente; `false` = gradientul negru peste stânga, text alb direct pe poză.
+ */
+const HERO_CU_CHENARE = true;
+
+/**
  * Pozele din corpul paginii (aceleași pentru toți asigurătorii). `null` = încă nu
  * avem poza → se vede un loc gol marcat. TODO: completează când primim pozele.
  */
@@ -118,19 +124,29 @@ export default async function DaunaAsiguratorPage({
         />
         {/* Gradient negru 90% → transparent. Pe mobil textul ocupă toată lățimea,
             deci gradientul o acoperă toată; de la md, doar jumătatea stângă. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-black/90 via-black/75 to-black/30 md:w-[62%] md:via-black/70 md:to-transparent"
-        />
+        {!HERO_CU_CHENARE && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-black/90 via-black/75 to-black/30 md:w-[62%] md:via-black/70 md:to-transparent"
+          />
+        )}
 
         <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-center px-4 pb-8 pt-5 sm:px-6 sm:py-14">
-          <div className="max-w-xl">
-            <nav aria-label="Breadcrumb" className="hidden text-sm text-white/70 sm:block">
+          <div className={HERO_CU_CHENARE ? "max-w-3xl" : "max-w-xl"}>
+            <nav
+              aria-label="Breadcrumb"
+              className={
+                "hidden text-sm sm:block " +
+                (HERO_CU_CHENARE
+                  ? "w-fit rounded-md bg-white/85 px-3 py-1.5 text-muted shadow-sm backdrop-blur-sm"
+                  : "text-white/70")
+              }
+            >
               <Link href="/" className="hover:text-accent">Acasă</Link>
               <span className="mx-2" aria-hidden>/</span>
               <Link href="/constatare-daune" className="hover:text-accent">Constatare daune</Link>
               <span className="mx-2" aria-hidden>/</span>
-              <span className="text-white">Daună {a.nume}</span>
+              <span className={HERO_CU_CHENARE ? "text-ink" : "text-white"}>Daună {a.nume}</span>
             </nav>
 
             {/* 1. Chenar alb: logo (doar cu showLogo) sau numele asigurătorului */}
@@ -139,17 +155,31 @@ export default async function DaunaAsiguratorPage({
             </div>
 
             {/* 2. H1 */}
-            <h1 className="mt-4 text-[1.7rem] font-extrabold uppercase leading-[1.05] text-white sm:mt-6 sm:text-5xl lg:text-[3.5rem]">
+            <h1
+              className={
+                "mt-3 text-[1.7rem] font-extrabold uppercase leading-[1.05] sm:mt-6 sm:text-5xl " +
+                (HERO_CU_CHENARE
+                  ? "w-fit rounded-xl bg-white/85 px-4 py-2 text-antracit shadow-lg backdrop-blur-sm sm:px-6 sm:py-4"
+                  : "lg:text-[3.5rem] text-white")
+              }
+            >
               Constatări daune {a.nume}
             </h1>
 
             {/* 3. Subtitlu */}
-            <p className="mt-2 text-sm font-semibold text-white/85 sm:mt-4 sm:text-lg">
+            <p
+              className={
+                "mt-2 text-sm font-semibold sm:mt-4 sm:text-lg " +
+                (HERO_CU_CHENARE
+                  ? "w-fit rounded-lg bg-white/85 px-3 py-1 text-ink shadow-md backdrop-blur-sm sm:px-4 sm:py-2"
+                  : "text-white/85")
+              }
+            >
               Reparații pe dosar de daună {a.nume} · mașină la schimb
             </p>
 
             {/* 4–5. Apel (principal), apoi programare (secundar), unul sub altul */}
-            <div className="mt-5 flex flex-col items-stretch gap-3 sm:mt-7 sm:items-start">
+            <div className="mt-4 flex flex-col items-stretch gap-3 sm:mt-7 sm:items-start">
               <CallButton
                 sursa={butonHero}
                 tone="dark"
@@ -488,7 +518,7 @@ function ChenarAsigurator({
       className={
         "inline-flex items-center rounded-xl bg-white " +
         (mare && areLogo
-          ? "rounded-2xl px-5 py-3 sm:px-8 sm:py-5 "
+          ? "rounded-2xl px-5 py-2 sm:px-8 sm:py-5 "
           : "min-h-14 px-5 py-2.5 sm:min-h-[4.5rem] sm:px-7 sm:py-3 ") +
         (peDeschis ? "border border-line shadow-card" : "shadow-lg")
       }
@@ -499,7 +529,7 @@ function ChenarAsigurator({
           alt={a.nume}
           width={a.logo.latime}
           height={a.logo.inaltime}
-          className={mare ? "h-[4.5rem] w-auto sm:h-24" : "h-9 w-auto sm:h-12"}
+          className={mare ? "h-16 w-auto sm:h-24" : "h-9 w-auto sm:h-12"}
         />
       ) : (
         <span className="font-display text-xl font-extrabold uppercase tracking-wide text-antracit sm:text-3xl">
