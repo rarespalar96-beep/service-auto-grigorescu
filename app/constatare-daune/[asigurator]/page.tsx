@@ -79,12 +79,30 @@ export default async function DaunaAsiguratorPage({
         ])}
       />
 
-      {/* HERO — textul pe stânga, pe fundal plin; fotografia pe dreapta, fără să
-          se suprapună cu textul. Pe mobil: textul întâi (apelul se vede fără
-          scroll, și cu bannerul de cookie deschis), fotografia dedesubt. */}
-      <section className="relative overflow-hidden bg-antracit text-ink-invert">
-        <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:py-14 lg:flex lg:min-h-[560px] lg:flex-col lg:justify-center lg:py-16">
-          <div className="lg:w-1/2 lg:pr-10">
+      {/* HERO — fotografia pe tot fundalul, textul suprapus pe stânga.
+          De la lg, secțiunea are raportul de aspect al pozei (2000×857), ca
+          imaginea să apară întreagă, netăiată. Pe mobil poza e aliniată la
+          dreapta (formularul rămâne în cadru), iar apelul se vede fără scroll. */}
+      <section className="relative overflow-hidden bg-antracit text-ink-invert lg:aspect-[2000/857] lg:min-h-[560px]">
+        <Image
+          src={HERO_FUNDAL}
+          alt=""
+          fill
+          loading="eager"
+          fetchPriority="high"
+          sizes="100vw"
+          aria-hidden
+          className="pointer-events-none object-cover object-[78%_center]"
+        />
+        {/* Gradient negru 90% → transparent. Pe mobil textul ocupă toată lățimea,
+            deci gradientul o acoperă toată; de la md, doar jumătatea stângă. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-black/90 via-black/75 to-black/30 md:w-[62%] md:via-black/70 md:to-transparent"
+        />
+
+        <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-center px-4 pb-8 pt-5 sm:px-6 sm:py-14">
+          <div className="max-w-xl">
             <nav aria-label="Breadcrumb" className="hidden text-sm text-white/70 sm:block">
               <Link href="/" className="hover:text-accent">Acasă</Link>
               <span className="mx-2" aria-hidden>/</span>
@@ -141,21 +159,6 @@ export default async function DaunaAsiguratorPage({
               </BookingButton>
             </div>
           </div>
-        </div>
-
-        {/* Fotografia: bandă sub text pe mobil, jumătatea dreaptă pe desktop.
-            Aliniată la dreapta, ca formularul de constatare să rămână în cadru. */}
-        <div className="relative h-56 sm:h-80 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-1/2">
-          <Image
-            src={HERO_FUNDAL}
-            alt=""
-            fill
-            loading="eager"
-            fetchPriority="high"
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            aria-hidden
-            className="pointer-events-none object-cover object-[72%_center]"
-          />
         </div>
       </section>
 
