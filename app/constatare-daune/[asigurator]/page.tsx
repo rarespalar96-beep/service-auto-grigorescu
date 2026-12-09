@@ -25,7 +25,7 @@ import { faqLd, breadcrumbLd } from "@/lib/jsonld";
  *
  * Tracking: butoanele trimit `click_telefon` / `click_programare` cu
  * `buton = daune-{slug}-hero` (sus), `daune-{slug}-mijloc` (telefonul din „Centru
- * daune"), `daune-{slug}-card-rca|casco` (cardul de programare) sau
+ * daune"), `daune-{slug}-card` (cardul de programare) sau
  * `daune-{slug}-jos` (secțiunea de contact);
  * programarea are `utm_campaign = daune-{slug}`.
  */
@@ -135,16 +135,16 @@ export default async function DaunaAsiguratorPage({
 
             {/* 1. Chenar alb: logo (doar cu showLogo) sau numele asigurătorului */}
             <div className="sm:mt-7">
-              <ChenarAsigurator a={a} />
+              <ChenarAsigurator a={a} mare />
             </div>
 
             {/* 2. H1 */}
-            <h1 className="mt-4 text-[2.1rem] font-extrabold uppercase leading-[1.05] text-white sm:mt-6 sm:text-5xl lg:text-[3.5rem]">
+            <h1 className="mt-4 text-[1.7rem] font-extrabold uppercase leading-[1.05] text-white sm:mt-6 sm:text-5xl lg:text-[3.5rem]">
               Constatări daune {a.nume}
             </h1>
 
             {/* 3. Subtitlu */}
-            <p className="mt-3 text-base font-semibold text-white/85 sm:mt-4 sm:text-lg">
+            <p className="mt-2 text-sm font-semibold text-white/85 sm:mt-4 sm:text-lg">
               Reparații pe dosar de daună {a.nume} · mașină la schimb
             </p>
 
@@ -472,11 +472,24 @@ export default async function DaunaAsiguratorPage({
 }
 
 /** Chenarul alb cu logo-ul asigurătorului (doar cu `showLogo`) sau cu numele lui. */
-function ChenarAsigurator({ a, peDeschis = false }: { a: Asigurator; peDeschis?: boolean }) {
+function ChenarAsigurator({
+  a,
+  peDeschis = false,
+  mare = false,
+}: {
+  a: Asigurator;
+  peDeschis?: boolean;
+  /** Hero: logo de două ori mai mare. */
+  mare?: boolean;
+}) {
+  const areLogo = a.showLogo && a.logo;
   return (
     <div
       className={
-        "inline-flex min-h-14 items-center rounded-xl bg-white px-5 py-2.5 sm:min-h-[4.5rem] sm:px-7 sm:py-3 " +
+        "inline-flex items-center rounded-xl bg-white " +
+        (mare && areLogo
+          ? "rounded-2xl px-5 py-3 sm:px-8 sm:py-5 "
+          : "min-h-14 px-5 py-2.5 sm:min-h-[4.5rem] sm:px-7 sm:py-3 ") +
         (peDeschis ? "border border-line shadow-card" : "shadow-lg")
       }
     >
@@ -486,7 +499,7 @@ function ChenarAsigurator({ a, peDeschis = false }: { a: Asigurator; peDeschis?:
           alt={a.nume}
           width={a.logo.latime}
           height={a.logo.inaltime}
-          className="h-9 w-auto sm:h-12"
+          className={mare ? "h-[4.5rem] w-auto sm:h-24" : "h-9 w-auto sm:h-12"}
         />
       ) : (
         <span className="font-display text-xl font-extrabold uppercase tracking-wide text-antracit sm:text-3xl">
