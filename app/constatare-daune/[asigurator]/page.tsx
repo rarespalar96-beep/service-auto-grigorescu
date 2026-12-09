@@ -133,26 +133,9 @@ export default async function DaunaAsiguratorPage({
 
         <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-center px-4 pb-8 pt-5 sm:px-6 sm:py-14">
           <div className={HERO_CU_CHENARE ? "max-w-3xl" : "max-w-xl"}>
-            <nav
-              aria-label="Breadcrumb"
-              className={
-                "hidden text-sm sm:block " +
-                (HERO_CU_CHENARE
-                  ? "w-fit rounded-md bg-white/85 px-3 py-1.5 text-muted shadow-sm backdrop-blur-sm"
-                  : "text-white/70")
-              }
-            >
-              <Link href="/" className="hover:text-accent">Acasă</Link>
-              <span className="mx-2" aria-hidden>/</span>
-              <Link href="/constatare-daune" className="hover:text-accent">Constatare daune</Link>
-              <span className="mx-2" aria-hidden>/</span>
-              <span className={HERO_CU_CHENARE ? "text-ink" : "text-white"}>Daună {a.nume}</span>
-            </nav>
 
             {/* 1. Chenar alb: logo (doar cu showLogo) sau numele asigurătorului */}
-            <div className="sm:mt-7">
-              <ChenarAsigurator a={a} mare />
-            </div>
+            <ChenarAsigurator a={a} mare />
 
             {/* 2. H1 */}
             <h1
