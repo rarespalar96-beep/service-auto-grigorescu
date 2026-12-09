@@ -42,15 +42,15 @@ const HERO_FUNDAL = "/images/hero-daune.webp";
 const HERO_CU_CHENARE = true;
 
 /**
- * Pozele din corpul paginii (aceleași pentru toți asigurătorii). `null` = încă nu
- * avem poza → se vede un loc gol marcat. TODO: completează când primim pozele.
+ * Pozele din corpul paginii (aceleași pentru toți asigurătorii). `null` = nu avem
+ * poza → se vede un loc gol marcat.
  */
 const IMAGINI: Record<"telefon" | "formular" | "constatare" | "vopsitorie" | "schimb", string | null> = {
-  telefon: null, // telefon cu formularul de programare (portret, ~9:18)
-  formular: null, // formularul de constatare amiabilă (4:3)
-  constatare: null, // constatare / diagnoză (pătrat)
-  vopsitorie: null, // tinichigerie & vopsitorie (pătrat)
-  schimb: null, // mașina la schimb (pătrat)
+  telefon: "/images/daune/telefon-programare.webp", // portret 9:16
+  formular: "/images/daune/constatare-amiabila.webp", // 4:3
+  constatare: "/images/daune/constatare-avarii.webp", // pătrat
+  vopsitorie: "/images/daune/vopsitorie.webp", // pătrat
+  schimb: "/images/daune/masina-la-schimb.webp", // pătrat
 };
 
 /** Doar slug-urile din conținut există; orice alt URL → 404 (export static). */
@@ -225,7 +225,7 @@ export default async function DaunaAsiguratorPage({
             <Imagine
               src={IMAGINI.telefon}
               eticheta="Telefon cu formularul de programare"
-              className="mx-auto hidden aspect-[9/18] w-48 rounded-[2rem] sm:block lg:w-52"
+              className="mx-auto hidden aspect-[9/16] w-52 rounded-2xl shadow-card sm:block lg:w-56"
             />
 
             <div id="programare" className="scroll-mt-28">
@@ -276,7 +276,7 @@ export default async function DaunaAsiguratorPage({
           <Imagine
             src={IMAGINI.formular}
             eticheta="Formularul de constatare amiabilă"
-            className="aspect-[4/3] w-full rounded-xl"
+            className="aspect-[4/3] w-full rounded-xl shadow-card"
           />
         </div>
       </section>
