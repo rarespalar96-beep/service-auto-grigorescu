@@ -21,3 +21,11 @@ export const GOOGLE_ENABLED = Boolean(GA_ID || GADS_ID);
 
 /** Cheia din localStorage pentru alegerea de consimțământ (folosită și în scriptul inline). */
 export const CONSENT_KEY = "cookie-consent";
+
+/**
+ * Versiunea politicii de cookies, salvată odată cu fiecare alegere. O alegere făcută
+ * pe altă versiune nu mai e valabilă: bannerul reapare și Google rămâne pe „denied"
+ * până la noua alegere. Schimb-o (data modificării) DOAR la o schimbare de fond a
+ * politicii de cookies sau a cookie-urilor folosite, nu la corecturi de text.
+ */
+export const VERSIUNE_POLITICA = "2026-12-10";

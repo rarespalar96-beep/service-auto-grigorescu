@@ -6,7 +6,8 @@
  * ad_storage, ad_user_data, ad_personalization). Analiza și marketingul sunt oprite
  * din start.
  *
- * Alegerea se salvează în localStorage ca `{ analiza, marketing, data, id, versiune }`.
+ * Alegerea se salvează în localStorage ca `{ analiza, marketing, data, id, versiune }`
+ * și e valabilă doar pe versiunea curentă a politicii (`esteActuala`).
  * Implicit (setat în scriptul inline din Analytics, înainte de gtag.js) toate cele 4
  * semnale sunt „denied"; aici trimitem `consent update` la alegerea utilizatorului.
  *
@@ -14,7 +15,9 @@
  * (Cloudflare Pages Function → D1), cu un ID aleator, categoriile alese și versiunea
  * politicii — fără IP sau alte date de identificare. Vezi `functions/api/consent.js`.
  */
-import { CONSENT_KEY } from "@/lib/google";
+import { CONSENT_KEY, VERSIUNE_POLITICA } from "@/lib/google";
+
+export { VERSIUNE_POLITICA };
 
 /** Categoriile opționale. „Strict necesare" nu apar aici: sunt mereu active. */
 export interface Categorii {
@@ -24,12 +27,6 @@ export interface Categorii {
 
 export const TOATE: Categorii = { analiza: true, marketing: true };
 export const DOAR_NECESARE: Categorii = { analiza: false, marketing: false };
-
-/**
- * Versiunea politicii de cookies, salvată odată cu fiecare alegere.
- * Actualizeaz-o (data modificării) la orice schimbare a politicii sau a cookie-urilor.
- */
-export const VERSIUNE_POLITICA = "2026-12-09";
 
 export interface ConsentRecord extends Categorii {
   /** ISO 8601 — momentul alegerii. */
@@ -73,6 +70,15 @@ export function getConsentRecord(): ConsentRecord | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Alegerea a fost făcută pe versiunea curentă a politicii? Alegerile vechi (fără
+ * versiune sau pe altă versiune, inclusiv cele dinainte de categorii) cer o nouă
+ * alegere: politica s-a schimbat, iar Google rămâne pe „denied" până atunci.
+ */
+export function esteActuala(r: ConsentRecord | null): r is ConsentRecord {
+  return r !== null && r.versiune === VERSIUNE_POLITICA;
 }
 
 export function setConsent(c: Categorii): void {

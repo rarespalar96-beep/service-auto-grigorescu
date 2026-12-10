@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { GOOGLE_ENABLED } from "@/lib/google";
 import {
+  esteActuala,
   getConsentRecord,
   setConsent,
   onCookieSettingsOpen,
@@ -16,8 +17,9 @@ import {
 /**
  * Fereastra de consimțământ cookie (GDPR + Consent Mode v2), pe categorii.
  *
- * Apare centrată, peste pagina întunecată 50%, la prima vizită (dacă e configurat un
- * ID Google) și din „Setări cookie" (footer), cu alegerile curente bifate. Nu are
+ * Apare centrată, peste pagina întunecată 50%, la prima vizită sau când alegerea e pe
+ * o versiune veche a politicii (dacă e configurat un ID Google), și din „Setări
+ * cookie" (footer), cu alegerile curente bifate. Nu are
  * buton X și nu se închide cu Escape sau cu clic pe fundal: se închide doar printr-o
  * alegere. „Accept toate" și „Refuz" au intenționat ACELAȘI stil și aceeași mărime.
  */
@@ -30,13 +32,17 @@ export default function CookieBanner() {
 
   useEffect(() => {
     if (!GOOGLE_ENABLED) return;
-    // Citirea din localStorage e posibilă doar pe client, după montare.
+    // Citirea din localStorage e posibilă doar pe client, după montare. Fereastra
+    // apare și când alegerea e pe o versiune veche a politicii.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (getConsentRecord() === null) setVizibil(true);
+    if (!esteActuala(getConsentRecord())) setVizibil(true);
     return onCookieSettingsOpen(() => {
       const r = getConsentRecord();
-      setRecord(r);
-      setAlegere(r ? { analiza: r.analiza, marketing: r.marketing } : DOAR_NECESARE);
+      const actuala = esteActuala(r) ? r : null;
+      setRecord(actuala);
+      setAlegere(
+        actuala ? { analiza: actuala.analiza, marketing: actuala.marketing } : DOAR_NECESARE,
+      );
       setVizibil(true);
     });
   }, []);

@@ -1,5 +1,5 @@
 import Script from "next/script";
-import { GA_ID, GADS_ID, GOOGLE_ENABLED, CONSENT_KEY } from "@/lib/google";
+import { GA_ID, GADS_ID, GOOGLE_ENABLED, CONSENT_KEY, VERSIUNE_POLITICA } from "@/lib/google";
 
 /**
  * Încarcă providerii de analytics după variabilele de mediu (vezi `.env.example`):
@@ -10,7 +10,8 @@ import { GA_ID, GADS_ID, GOOGLE_ENABLED, CONSENT_KEY } from "@/lib/google";
  *
  * Google: Consent Mode v2, modul avansat. Scriptul inline rulează ÎNAINTE de
  * gtag.js și setează implicit toate semnalele pe „denied"; dacă vizitatorul a
- * acceptat o categorie într-o vizită anterioară, trimite imediat `consent update`
+ * acceptat o categorie într-o vizită anterioară, pe versiunea curentă a politicii de
+ * cookies, trimite imediat `consent update`
  * „granted" pentru ea (analiza → analytics_storage, marketingul → semnalele de reclame).
  * Fără consimțământ, gtag nu scrie cookie-uri (doar ping-uri anonime).
  *
@@ -54,13 +55,13 @@ function gtagInit(): string {
     .map((id) => `gtag('config',${JSON.stringify(id)});`)
     .join("\n");
 
-  // Alegerea salvată: { analiza, marketing } sau formatul vechi „accepted"/„rejected"
-  // (direct sau ca { valoare }) — vezi `getConsentRecord` din lib/consent.ts.
+  // Alegerea salvată { analiza, marketing, versiune }, valabilă doar pe versiunea
+  // curentă a politicii (vezi `esteActuala` din lib/consent.ts).
   return `window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments);}
 gtag('consent','default',{ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
 gtag('set','ads_data_redaction',true);
-try{var r=localStorage.getItem(${JSON.stringify(CONSENT_KEY)});if(r){var o=r.charAt(0)==='{'?JSON.parse(r):{valoare:r};var an=typeof o.analiza==='boolean'?o.analiza:o.valoare==='accepted';var mk=typeof o.marketing==='boolean'?o.marketing:o.valoare==='accepted';if(an||mk){var g=function(b){return b?'granted':'denied';};gtag('consent','update',{analytics_storage:g(an),ad_storage:g(mk),ad_user_data:g(mk),ad_personalization:g(mk)});}}}catch(e){}
+try{var r=localStorage.getItem(${JSON.stringify(CONSENT_KEY)});var o=r&&r.charAt(0)==='{'?JSON.parse(r):null;if(o&&o.versiune===${JSON.stringify(VERSIUNE_POLITICA)}){var an=o.analiza===true;var mk=o.marketing===true;if(an||mk){var g=function(b){return b?'granted':'denied';};gtag('consent','update',{analytics_storage:g(an),ad_storage:g(mk),ad_user_data:g(mk),ad_personalization:g(mk)});}}}catch(e){}
 gtag('js',new Date());
 gtag('set','linker',{domains:['gatadedrum.com']});
 ${configs}`;

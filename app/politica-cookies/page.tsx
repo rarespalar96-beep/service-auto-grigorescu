@@ -127,7 +127,7 @@ export default function PoliticaCookiesPage() {
         sunt oprite până le pornești tu.
       </p>
 
-      <h3>1. Strict necesare — mereu active</h3>
+      <h3>1. Strict necesare (mereu active)</h3>
       <p>
         Nu necesită consimțământ și nu pot fi oprite. Salvează doar alegerea ta de
         consimțământ, ca să nu te întrebăm la fiecare vizită și să putem dovedi, la
@@ -135,7 +135,7 @@ export default function PoliticaCookiesPage() {
       </p>
       <TabelCookie randuri={necesare} />
 
-      <h3>2. Analiză (Google Analytics 4) — oprită din start</h3>
+      <h3>2. Analiză: Google Analytics 4 (oprită din start)</h3>
       <p>
         Se activează doar dacă pornești categoria „Analiză” sau apeși „Accept toate”. Ne
         arată, agregat, câte persoane vizitează site-ul, ce pagini citesc și câte apasă
@@ -144,7 +144,7 @@ export default function PoliticaCookiesPage() {
       </p>
       <TabelCookie randuri={analiza} />
 
-      <h3>3. Marketing (Google Ads) — oprit din start</h3>
+      <h3>3. Marketing: Google Ads (oprit din start)</h3>
       <p>
         Se activează doar dacă pornești categoria „Marketing” sau apeși „Accept toate”.
         Ne arată dacă reclamele Google aduc apeluri și programări, ca să nu plătim

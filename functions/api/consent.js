@@ -23,8 +23,10 @@ export async function onRequestPost({ request, env }) {
   if (!env.CONSENT_DB) return new Response(null, { status: 204 });
 
   // Doar cereri de pe propriul site (blochează scrierile trimise din alte domenii).
+  // `Origin: null` (iframe izolat, unele moduri de confidențialitate) sau un antet
+  // invalid nu trebuie să arunce: le tratăm ca origine străină.
   const origin = request.headers.get("Origin");
-  if (origin && new URL(origin).host !== new URL(request.url).host) {
+  if (origin && hostDin(origin) !== new URL(request.url).host) {
     return new Response(null, { status: 403 });
   }
 
@@ -67,16 +69,36 @@ export async function onRequestPost({ request, env }) {
     )
       .bind(consentId, valoare, analiza ? 1 : 0, marketing ? 1 : 0, versiune, creatLa)
       .run();
-  } catch {
+  } catch (errCategorii) {
     // Migrarea pe categorii nu a fost încă rulată → salvăm măcar alegerea generală.
-    await env.CONSENT_DB.prepare(
-      "INSERT INTO consent_log (consent_id, valoare, versiune, creat_la) VALUES (?1, ?2, ?3, ?4)",
-    )
-      .bind(consentId, valoare, versiune, creatLa)
-      .run();
+    try {
+      await env.CONSENT_DB.prepare(
+        "INSERT INTO consent_log (consent_id, valoare, versiune, creat_la) VALUES (?1, ?2, ?3, ?4)",
+      )
+        .bind(consentId, valoare, versiune, creatLa)
+        .run();
+      console.warn("consent_log fără coloanele analiza/marketing:", mesaj(errCategorii));
+    } catch (err) {
+      // Ex.: tabelul nu există încă (schema neaplicată) sau D1 indisponibil. Apare în
+      // jurnalul funcției din Cloudflare; fereastra nu e afectată („fire and forget").
+      console.error("consent_log insert failed:", mesaj(err));
+      return new Response(null, { status: 503 });
+    }
   }
 
   return new Response(null, { status: 204 });
+}
+
+function hostDin(origin) {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return null;
+  }
+}
+
+function mesaj(err) {
+  return err instanceof Error ? err.message : String(err);
 }
 
 export function onRequest() {
