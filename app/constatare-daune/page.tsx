@@ -5,11 +5,11 @@ import { isTbd, orTbd } from "@/content/_placeholder";
 import { constatareDaune } from "@/content/constatareDaune";
 import type { DauneIcon } from "@/content/constatareDaune";
 import { asiguratori } from "@/content/asiguratori";
-import PageHeader from "@/components/ui/PageHeader";
 import Placeholder from "@/components/ui/Placeholder";
 import BookingButton from "@/components/cta/BookingButton";
 import CallButton from "@/components/cta/CallButton";
 import CtaBand from "@/components/sections/CtaBand";
+import DauneHero, { ChenarText } from "@/components/sections/DauneHero";
 import JsonLd from "@/components/seo/JsonLd";
 import { faqLd, breadcrumbLd } from "@/lib/jsonld";
 
@@ -35,9 +35,14 @@ export default function ConstatareDaunePage() {
         ])}
       />
 
-      <PageHeader
+      {/* Același hero ca pe paginile de asigurători (fără breadcrumb vizibil). */}
+      <DauneHero
+        chenar={<ChenarText>Daune RCA</ChenarText>}
         titlu="Constatare daune"
-        subtitlu="Dosar de daună RCA, constatare cu asigurătorul și reparație prin asigurare. Îți dăm mașină la schimb pe toată durata reparației — tu nu rămâi pe jos."
+        subtitlu="Dosar de daună RCA, constatare și reparație prin asigurare · mașină la schimb"
+        campaign={campaign}
+        buton={`${campaign}-hero`}
+        target={{ tip: "daune" }}
       />
 
       {/* Intro + card contact (sticky pe desktop) */}

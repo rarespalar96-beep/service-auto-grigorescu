@@ -3,16 +3,20 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navPrincipal } from "@/content/nav";
+import type { NavItem } from "@/content/nav";
 import BookingButton from "@/components/cta/BookingButton";
 import CallButton from "@/components/cta/CallButton";
 
 /**
  * Meniu pentru ecrane înguste (< xl): buton hamburger + panou cu toate paginile
- * și ambele CTA-uri. Fără el, sub 1280px navigația dispărea complet.
+ * și ambele CTA-uri. Fără el, sub 1280px navigația dispărea complet. Primește
+ * elementele de la Header (server), ca datele asigurătorilor din submeniu să nu
+ * ajungă întregi în JavaScript-ul trimis browserului.
  */
-export default function MobileNav() {
+export default function MobileNav({ items }: { items: NavItem[] }) {
   const [deschis, setDeschis] = useState(false);
+  // Submeniul deschis (href-ul părintelui), ex. lista asigurătorilor sub „Constatare daune".
+  const [submeniu, setSubmeniu] = useState<string | null>(null);
   const pathname = usePathname();
 
   // Escape închide; cât e deschis, pagina din spate nu se mai derulează.
@@ -72,21 +76,69 @@ export default function MobileNav() {
           >
             <nav aria-label="Navigație principală" className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
               <ul>
-                {navPrincipal.map((item) => {
+                {items.map((item) => {
                   const activ =
                     item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                  const idSub = `submeniu-${item.href.replace(/\W+/g, "")}`;
                   return (
                     <li key={item.href} className="border-b border-antracit-700 last:border-b-0">
-                      <Link
-                        href={item.href}
-                        onClick={() => setDeschis(false)}
-                        aria-current={activ ? "page" : undefined}
-                        className={`flex items-center py-3.5 font-display text-lg font-extrabold uppercase tracking-wide transition-colors ${
-                          activ ? "text-accent-light" : "text-ink-invert hover:text-accent-light"
-                        }`}
-                      >
-                        {item.label}
-                      </Link>
+                      <div className="flex items-center justify-between gap-3">
+                        <Link
+                          href={item.href}
+                          onClick={() => setDeschis(false)}
+                          aria-current={pathname === item.href ? "page" : undefined}
+                          className={`flex flex-1 items-center py-3.5 font-display text-lg font-extrabold uppercase tracking-wide transition-colors ${
+                            activ ? "text-accent-light" : "text-ink-invert hover:text-accent-light"
+                          }`}
+                        >
+                          {item.label}
+                        </Link>
+                        {item.copii && (
+                          <button
+                            type="button"
+                            onClick={() => setSubmeniu((v) => (v === item.href ? null : item.href))}
+                            aria-expanded={submeniu === item.href}
+                            aria-controls={idSub}
+                            aria-label={`${submeniu === item.href ? "Ascunde" : "Arată"} asigurătorii`}
+                            className="grid h-10 w-10 place-items-center rounded-md border border-antracit-600 text-ink-invert transition-colors hover:border-accent hover:text-accent-light"
+                          >
+                            <svg
+                              width="18"
+                              height="18"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden
+                              className={`transition-transform ${submeniu === item.href ? "rotate-180" : ""}`}
+                            >
+                              <path d="m6 9 6 6 6-6" />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
+                      {item.copii && submeniu === item.href && (
+                        <ul id={idSub} className="grid grid-cols-2 gap-x-3 pb-3">
+                          {item.copii.map((c) => (
+                            <li key={c.href}>
+                              <Link
+                                href={c.href}
+                                onClick={() => setDeschis(false)}
+                                aria-current={pathname === c.href ? "page" : undefined}
+                                className={`block py-2 text-base font-semibold transition-colors ${
+                                  pathname === c.href
+                                    ? "text-accent-light"
+                                    : "text-muted-invert hover:text-accent-light"
+                                }`}
+                              >
+                                {c.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </li>
                   );
                 })}

@@ -10,9 +10,8 @@ import {
   acteDosarRca,
   type Asigurator,
 } from "@/content/asiguratori";
-import BookingButton from "@/components/cta/BookingButton";
-import CallButton from "@/components/cta/CallButton";
 import ContactMap from "@/components/sections/ContactMap";
+import DauneHero from "@/components/sections/DauneHero";
 import ProgramareDaunaCard from "@/components/sections/ProgramareDaunaCard";
 import PhoneLink from "@/components/cta/PhoneLink";
 import JsonLd from "@/components/seo/JsonLd";
@@ -31,15 +30,6 @@ import { faqLd, breadcrumbLd } from "@/lib/jsonld";
  */
 
 type Params = { asigurator: string };
-
-/** Fundalul hero-ului (WebP, ~110 KB): constatare amiabilă pe portbagaj. */
-const HERO_FUNDAL = "/images/hero-daune.webp";
-
-/**
- * TEST: `true` = fundal neîntunecat, textul din hero pus în chenare albe
- * semi-transparente; `false` = gradientul negru peste stânga, text alb direct pe poză.
- */
-const HERO_CU_CHENARE = true;
 
 /**
  * Pozele din corpul paginii (aceleași pentru toți asigurătorii). `null` = nu avem
@@ -107,83 +97,14 @@ export default async function DaunaAsiguratorPage({
         ])}
       />
 
-      {/* HERO — fotografia pe tot fundalul, textul suprapus pe stânga.
-          De la lg, secțiunea are raportul de aspect al pozei (2000×857), ca
-          imaginea să apară întreagă, netăiată. Pe mobil poza e aliniată la
-          dreapta (formularul rămâne în cadru), iar apelul se vede fără scroll. */}
-      <section className="relative overflow-hidden bg-antracit text-ink-invert lg:aspect-[2000/857] lg:min-h-[560px]">
-        <Image
-          src={HERO_FUNDAL}
-          alt=""
-          fill
-          loading="eager"
-          fetchPriority="high"
-          sizes="100vw"
-          aria-hidden
-          className="pointer-events-none object-cover object-[78%_center]"
-        />
-        {/* Gradient negru 90% → transparent. Pe mobil textul ocupă toată lățimea,
-            deci gradientul o acoperă toată; de la md, doar jumătatea stângă. */}
-        {!HERO_CU_CHENARE && (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-black/90 via-black/75 to-black/30 md:w-[62%] md:via-black/70 md:to-transparent"
-          />
-        )}
-
-        <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-center px-4 pb-8 pt-5 sm:px-6 sm:py-14">
-          <div className={HERO_CU_CHENARE ? "max-w-3xl" : "max-w-xl"}>
-
-            {/* 1. Chenar alb: logo (doar cu showLogo) sau numele asigurătorului */}
-            <ChenarAsigurator a={a} mare />
-
-            {/* 2. H1 */}
-            <h1
-              className={
-                "mt-3 text-[1.7rem] font-extrabold uppercase leading-[1.05] sm:mt-6 sm:text-5xl " +
-                (HERO_CU_CHENARE
-                  ? "w-fit rounded-xl bg-white/85 px-4 py-2 text-antracit shadow-lg backdrop-blur-sm sm:px-6 sm:py-4"
-                  : "lg:text-[3.5rem] text-white")
-              }
-            >
-              Constatări daune {a.nume}
-            </h1>
-
-            {/* 3. Subtitlu */}
-            <p
-              className={
-                "mt-2 text-sm font-semibold sm:mt-4 sm:text-lg " +
-                (HERO_CU_CHENARE
-                  ? "w-fit rounded-lg bg-white/85 px-3 py-1 text-ink shadow-md backdrop-blur-sm sm:px-4 sm:py-2"
-                  : "text-white/85")
-              }
-            >
-              Reparații pe dosar de daună {a.nume} · mașină la schimb
-            </p>
-
-            {/* 4–5. Apel (principal), apoi programare (secundar), unul sub altul */}
-            <div className="mt-4 flex flex-col items-stretch gap-3 sm:mt-7 sm:items-start">
-              <CallButton
-                sursa={butonHero}
-                tone="dark"
-                size="xl"
-                eticheta="Sună"
-                className="w-full sm:w-auto"
-              />
-              <BookingButton
-                campaign={campaign}
-                buton={butonHero}
-                target={tinta}
-                tone="dark"
-                size="md"
-                className="w-full sm:w-auto"
-              >
-                Programează constatarea
-              </BookingButton>
-            </div>
-          </div>
-        </div>
-      </section>
+      <DauneHero
+        chenar={<ChenarAsigurator a={a} mare />}
+        titlu={`Constatări daune ${a.nume}`}
+        subtitlu={`Reparații pe dosar de daună ${a.nume} · mașină la schimb`}
+        campaign={campaign}
+        buton={butonHero}
+        target={tinta}
+      />
 
       {/* 1. Centru daune + programare online */}
       <section className="bg-bg">

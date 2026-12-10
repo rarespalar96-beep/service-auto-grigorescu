@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { site } from "@/content/site";
 import { navPrincipal } from "@/content/nav";
+import MeniuDerulant from "@/components/layout/MeniuDerulant";
 import BookingButton from "@/components/cta/BookingButton";
 import CallButton from "@/components/cta/CallButton";
 import MobileNav from "@/components/layout/MobileNav";
@@ -28,15 +29,19 @@ export default function Header() {
           aria-label="Navigație principală"
           className="hidden items-center gap-6 xl:flex"
         >
-          {navPrincipal.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-lg font-bold text-ink-invert transition-colors hover:text-accent-light"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {navPrincipal.map((item) =>
+            item.copii ? (
+              <MeniuDerulant key={item.href} item={item} copii={item.copii} />
+            ) : (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="text-lg font-bold text-ink-invert transition-colors hover:text-accent-light"
+              >
+                {item.label}
+              </Link>
+            ),
+          )}
         </nav>
 
         {/* Telefon + CTA + meniu */}
@@ -53,9 +58,10 @@ export default function Header() {
           <BookingButton campaign="header" size="sm" className="font-extrabold! sm:text-base max-sm:hidden">
             Programează-te
           </BookingButton>
-          <MobileNav />
+          <MobileNav items={navPrincipal} />
         </div>
       </div>
     </header>
   );
 }
+
