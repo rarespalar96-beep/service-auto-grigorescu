@@ -1,5 +1,5 @@
 import Script from "next/script";
-import { GA_ID, GADS_ID, GOOGLE_ENABLED, CONSENT_KEY } from "@/lib/google";
+import { GA_ID, GADS_ID, GOOGLE_ENABLED, CONSENT_KEY, VERSIUNE_POLITICA } from "@/lib/google";
 
 /**
  * Încarcă providerii de analytics după variabilele de mediu (vezi `.env.example`):
@@ -10,7 +10,8 @@ import { GA_ID, GADS_ID, GOOGLE_ENABLED, CONSENT_KEY } from "@/lib/google";
  *
  * Google: Consent Mode v2, modul avansat. Scriptul inline rulează ÎNAINTE de
  * gtag.js și setează implicit toate semnalele pe „denied"; dacă vizitatorul a
- * acceptat într-o vizită anterioară, trimite imediat `consent update` „granted".
+ * acceptat într-o vizită anterioară, pe versiunea curentă a politicii de cookies,
+ * trimite imediat `consent update` „granted".
  * Fără consimțământ, gtag nu scrie cookie-uri (doar ping-uri anonime).
  */
 export default function Analytics() {
@@ -55,7 +56,7 @@ function gtagInit(): string {
 function gtag(){dataLayer.push(arguments);}
 gtag('consent','default',{ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
 gtag('set','ads_data_redaction',true);
-try{var r=localStorage.getItem(${JSON.stringify(CONSENT_KEY)});var v=r&&(r.charAt(0)==='{'?JSON.parse(r).valoare:r);if(v==='accepted'){gtag('consent','update',${granted});}}catch(e){}
+try{var r=localStorage.getItem(${JSON.stringify(CONSENT_KEY)});var o=r&&r.charAt(0)==='{'?JSON.parse(r):null;if(o&&o.valoare==='accepted'&&o.versiune===${JSON.stringify(VERSIUNE_POLITICA)}){gtag('consent','update',${granted});}}catch(e){}
 gtag('js',new Date());
 ${configs}`;
 }

@@ -9,15 +9,11 @@
  * (Cloudflare Pages Function → D1), cu un ID aleator și versiunea politicii — fără IP
  * sau alte date de identificare. Vezi `functions/api/consent.js`.
  */
-import { CONSENT_KEY } from "@/lib/google";
+import { CONSENT_KEY, VERSIUNE_POLITICA } from "@/lib/google";
+
+export { VERSIUNE_POLITICA };
 
 export type Consent = "accepted" | "rejected";
-
-/**
- * Versiunea politicii de cookies, salvată odată cu fiecare alegere.
- * Actualizeaz-o (data modificării) la orice schimbare a politicii sau a cookie-urilor.
- */
-export const VERSIUNE_POLITICA = "2026-12-08";
 
 export interface ConsentRecord {
   valoare: Consent;
@@ -57,8 +53,19 @@ export function getConsentRecord(): ConsentRecord | null {
   }
 }
 
+/**
+ * Alegerea a fost făcută pe versiunea curentă a politicii? Alegerile vechi (fără
+ * versiune sau pe altă versiune) cer o nouă alegere: politica s-a schimbat, iar
+ * alegerile de dinainte de jurnal nu au nicio dovadă pe server.
+ */
+export function esteActuala(r: ConsentRecord | null): r is ConsentRecord {
+  return r !== null && r.versiune === VERSIUNE_POLITICA;
+}
+
+/** Alegerea valabilă (doar pe versiunea curentă a politicii); altfel `null`. */
 export function getConsent(): Consent | null {
-  return getConsentRecord()?.valoare ?? null;
+  const r = getConsentRecord();
+  return esteActuala(r) ? r.valoare : null;
 }
 
 export function setConsent(c: Consent): void {

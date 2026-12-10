@@ -17,8 +17,10 @@ export async function onRequestPost({ request, env }) {
   if (!env.CONSENT_DB) return new Response(null, { status: 204 });
 
   // Doar cereri de pe propriul site (blochează scrierile trimise din alte domenii).
+  // `Origin: null` (iframe izolat, unele moduri de confidențialitate) sau un antet
+  // invalid nu trebuie să arunce: le tratăm ca origine străină.
   const origin = request.headers.get("Origin");
-  if (origin && new URL(origin).host !== new URL(request.url).host) {
+  if (origin && hostDin(origin) !== new URL(request.url).host) {
     return new Response(null, { status: 403 });
   }
 
@@ -43,13 +45,28 @@ export async function onRequestPost({ request, env }) {
     return new Response(null, { status: 400 });
   }
 
-  await env.CONSENT_DB.prepare(
-    "INSERT INTO consent_log (consent_id, valoare, versiune, creat_la) VALUES (?1, ?2, ?3, ?4)",
-  )
-    .bind(id.toLowerCase(), valoare, versiune, new Date().toISOString())
-    .run();
+  try {
+    await env.CONSENT_DB.prepare(
+      "INSERT INTO consent_log (consent_id, valoare, versiune, creat_la) VALUES (?1, ?2, ?3, ?4)",
+    )
+      .bind(id.toLowerCase(), valoare, versiune, new Date().toISOString())
+      .run();
+  } catch (err) {
+    // Ex.: tabelul nu există încă (schema neaplicată) sau D1 indisponibil. Apare în
+    // jurnalul funcției din Cloudflare; bannerul nu e afectat (cererea e „fire and forget").
+    console.error("consent_log insert failed:", err instanceof Error ? err.message : err);
+    return new Response(null, { status: 503 });
+  }
 
   return new Response(null, { status: 204 });
+}
+
+function hostDin(origin) {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return null;
+  }
 }
 
 export function onRequest() {

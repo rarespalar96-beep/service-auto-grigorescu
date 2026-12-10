@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { GOOGLE_ENABLED } from "@/lib/google";
 import {
+  esteActuala,
   getConsentRecord,
   setConsent,
   onCookieSettingsOpen,
@@ -15,20 +16,22 @@ import {
  * Banner cookie (GDPR + Consent Mode v2). Apare doar dacă e configurat un ID Google,
  * până la o alegere; se redeschide din „Setări cookie" (footer). Stă deasupra barei
  * mobile fixe (h-14, vizibilă sub xl), deci nu acoperă butoanele de apel/programare.
- * Cele două butoane au intenționat ACELAȘI stil — refuzul nu e ascuns sau estompat.
+ * Cele două butoane au intenționat ACELAȘI stil: refuzul nu e ascuns sau estompat.
  */
 export default function CookieBanner() {
   const [vizibil, setVizibil] = useState(false);
-  // Alegerea existentă (la redeschiderea din „Setări cookie") — pentru afișarea ID-ului.
+  // Alegerea existentă (la redeschiderea din „Setări cookie"), pentru afișarea ID-ului.
   const [record, setRecord] = useState<ConsentRecord | null>(null);
 
   useEffect(() => {
     if (!GOOGLE_ENABLED) return;
-    // Citirea din localStorage e posibilă doar pe client, după montare.
+    // Citirea din localStorage e posibilă doar pe client, după montare. Bannerul
+    // apare și când alegerea e pe o versiune veche a politicii.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (getConsentRecord() === null) setVizibil(true);
+    if (!esteActuala(getConsentRecord())) setVizibil(true);
     return onCookieSettingsOpen(() => {
-      setRecord(getConsentRecord());
+      const r = getConsentRecord();
+      setRecord(esteActuala(r) ? r : null);
       setVizibil(true);
     });
   }, []);
