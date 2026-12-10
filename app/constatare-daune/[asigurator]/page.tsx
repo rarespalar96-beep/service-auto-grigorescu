@@ -489,7 +489,13 @@ function ChenarAsigurator({
           alt={a.nume}
           width={a.logo.latime}
           height={a.logo.inaltime}
-          className={mare ? "h-16 w-auto sm:h-24" : "h-9 w-auto sm:h-12"}
+          className={
+            // Înălțime fixă + lățime maximă: logo-urile late (Allianz, Generali) nu ies
+            // uriașe; object-contain păstrează proporțiile în caseta rezultată.
+            mare
+              ? "h-16 w-auto max-w-[230px] object-contain sm:h-24 sm:max-w-[340px]"
+              : "h-9 w-auto max-w-[150px] object-contain sm:h-12 sm:max-w-[210px]"
+          }
         />
       ) : (
         <span className="font-display text-xl font-extrabold uppercase tracking-wide text-antracit sm:text-3xl">

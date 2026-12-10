@@ -18,8 +18,9 @@
  *  - Nu toate intrările sunt asigurători RCA: BAAR (vinovat fără RCA, neidentificat
  *    sau cu numere străine) și corespondenții Carte Verde (Carom, Garanta) au
  *    `tipDauna` și `acte` proprii. Coris și Diodea: doar texte generale.
- *  - Fără logo-uri descărcate de noi: logo-ul apare doar când proprietarul
- *    site-ului ni-l trimite (`showLogo: true`); altfel numele apare ca text.
+ *  - Fără logo-uri descărcate de noi: toate logo-urile sunt cele trimise de
+ *    proprietarul site-ului (decupate și salvate ca WebP în
+ *    public/images/asiguratori/). Cu `showLogo: false` apare numele ca text.
  */
 
 export interface IntrebareFaq {
@@ -75,8 +76,8 @@ const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "allianz-tiriac",
     nume: "Allianz Tiriac",
-    showLogo: false,
-    logo: null,
+    showLogo: true,
+    logo: { src: "/images/asiguratori/allianz-tiriac.webp", latime: 170, inaltime: 32 },
     metaDescriere:
       "Daună RCA la Allianz Tiriac? Constatare, dosar de daună și reparație în " +
       "Sector 3, București. Mașină la schimb cât stă a ta în service.",
@@ -104,8 +105,8 @@ const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "groupama",
     nume: "Groupama",
-    showLogo: false,
-    logo: null,
+    showLogo: true,
+    logo: { src: "/images/asiguratori/groupama.webp", latime: 568, inaltime: 176 },
     metaDescriere:
       "Ai daună pe RCA Groupama? Facem constatarea, dosarul și reparația mașinii în " +
       "Sector 3, București, cu mașină la schimb pe durata reparației.",
@@ -135,9 +136,8 @@ const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "viena-insurance",
     nume: "Viena Insurance",
-    // Logo primit de la proprietarul site-ului (decupat din fișierul trimis).
     showLogo: true,
-    logo: { src: "/images/asiguratori/omniasig.png", latime: 241, inaltime: 77 },
+    logo: { src: "/images/asiguratori/viena-insurance.webp", latime: 752, inaltime: 366 },
     metaDescriere:
       "Daună Viena Insurance RCA în București? Facem constatarea, dosarul și reparația " +
       "mașinii în Sector 3. Mașină la schimb cât stă a ta în service.",
@@ -159,8 +159,8 @@ const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "asirom",
     nume: "Asirom",
-    showLogo: false,
-    logo: null,
+    showLogo: true,
+    logo: { src: "/images/asiguratori/asirom.webp", latime: 754, inaltime: 272 },
     metaDescriere:
       "Daună RCA Asirom? Reparații pe dosar de daună în Sector 3: constatare în " +
       "service, avizare, piese și manoperă. Sună-ne.",
@@ -182,8 +182,8 @@ const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "grawe",
     nume: "Grawe",
-    showLogo: false,
-    logo: null,
+    showLogo: true,
+    logo: { src: "/images/asiguratori/grawe.webp", latime: 452, inaltime: 142 },
     metaDescriere:
       "Daună RCA Grawe România? Constatare și reparație pe dosar de daună în " +
       "Sector 3: avizare, dosar complet și mașină la schimb.",
@@ -212,8 +212,8 @@ const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "axeria",
     nume: "Axeria",
-    showLogo: false,
-    logo: null,
+    showLogo: true,
+    logo: { src: "/images/asiguratori/axeria.webp", latime: 800, inaltime: 355 },
     metaDescriere:
       "Vinovatul are RCA Axeria? Facem constatarea, dosarul de daună și reparația " +
       "mașinii în Sector 3. Te ghidăm pas cu pas.",
@@ -241,8 +241,8 @@ const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "hellas-direct",
     nume: "Hellas Direct",
-    showLogo: false,
-    logo: null,
+    showLogo: true,
+    logo: { src: "/images/asiguratori/hellas-direct.webp", latime: 473, inaltime: 201 },
     metaDescriere:
       "Daună RCA Hellas Direct? Ne ocupăm de dosar, constatare și reparație în " +
       "Sector 3, București, cu mașină la schimb cât stă a ta în service.",
@@ -271,8 +271,8 @@ const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "generali",
     nume: "Generali",
-    showLogo: false,
-    logo: null,
+    showLogo: true,
+    logo: { src: "/images/asiguratori/generali.webp", latime: 677, inaltime: 124 },
     metaDescriere:
       "Daună RCA Generali? Constatare, dosar de daună și reparație în Sector 3, " +
       "București, cu mașină la schimb cât stă a ta în service.",
@@ -293,8 +293,8 @@ const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "barr-fpvs",
     nume: "Barr/Fpvs",
-    showLogo: false,
-    logo: null,
+    showLogo: true,
+    logo: { src: "/images/asiguratori/barr-fpvs.webp", latime: 424, inaltime: 225 },
     metaDescriere:
       "Te-a lovit o mașină fără RCA sau cu numere străine? Te ajutăm cu dosarul la " +
       "Barr/Fpvs, constatarea și reparația, în Sector 3.",
@@ -340,8 +340,8 @@ const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "carom",
     nume: "Carom",
-    showLogo: false,
-    logo: null,
+    showLogo: true,
+    logo: { src: "/images/asiguratori/carom.webp", latime: 854, inaltime: 381 },
     metaDescriere:
       "Daună cu o mașină cu numere străine, gestionată de Carom? Facem constatarea, " +
       "dosarul și reparația în Sector 3, București.",
@@ -372,8 +372,8 @@ const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "coris",
     nume: "Coris",
-    showLogo: false,
-    logo: null,
+    showLogo: true,
+    logo: { src: "/images/asiguratori/coris.webp", latime: 738, inaltime: 321 },
     metaDescriere:
       "Dosar de daună la Coris? Facem constatarea și reparația mașinii în Sector 3, " +
       "București, cu mașină la schimb pe durata reparației.",
@@ -393,8 +393,8 @@ const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "diodea",
     nume: "Diodea",
-    showLogo: false,
-    logo: null,
+    showLogo: true,
+    logo: { src: "/images/asiguratori/diodea.webp", latime: 174, inaltime: 96 },
     metaDescriere:
       "Dosar de daună gestionat de Diodea? Facem constatarea și reparația mașinii în " +
       "Sector 3, București, cu mașină la schimb.",
@@ -414,8 +414,8 @@ const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "eazy-insure",
     nume: "Eazy Insure",
-    showLogo: false,
-    logo: null,
+    showLogo: true,
+    logo: { src: "/images/asiguratori/eazy-insure.webp", latime: 447, inaltime: 447 },
     metaDescriere:
       "Vinovatul are RCA la Eazy Insure? Constatare, dosar de daună și reparație " +
       "în Sector 3, București, cu mașină la schimb.",
@@ -444,8 +444,8 @@ const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "garanta",
     nume: "Garanta",
-    showLogo: false,
-    logo: null,
+    showLogo: true,
+    logo: { src: "/images/asiguratori/garanta.webp", latime: 250, inaltime: 264 },
     metaDescriere:
       "Daună cu o mașină Carte Verde gestionată de Garanta? Facem constatarea, dosarul " +
       "și reparația în Sector 3, București.",
@@ -469,8 +469,8 @@ const asiguratoriNeordonati: Asigurator[] = [
   {
     slug: "uniqa",
     nume: "Uniqa",
-    showLogo: false,
-    logo: null,
+    showLogo: true,
+    logo: { src: "/images/asiguratori/uniqa.webp", latime: 200, inaltime: 200 },
     metaDescriere:
       "Daună RCA Uniqa? Facem avizarea, constatarea și reparația mașinii pe dosar de " +
       "daună în Sector 3, București, cu mașină la schimb.",
