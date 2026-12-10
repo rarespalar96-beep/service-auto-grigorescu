@@ -8,7 +8,7 @@ import Placeholder from "@/components/ui/Placeholder";
 
 /**
  * Hero homepage: mesaj + CTA în stânga, caseta „Daune RCA" în dreapta (placă albă
- * cu logo-urile asigurătorilor parteneri + buton roșu care sună la service).
+ * cu logo-urile asigurătorilor + buton roșu care sună la service).
  * Pe desktop caseta e mai lată (0.8fr/1.2fr), iar coloanele se aliniază jos, ca
  * butonul „Constatare daune" să stea pe aceeași linie cu butoanele din stânga
  * (stânga are `lg:pb-10` = padding-ul de jos al casetei).
@@ -73,14 +73,14 @@ export default function Hero() {
               Daune RCA
             </span>
             <span className="font-display text-sm font-semibold uppercase tracking-widest text-muted">
-              Asigurători parteneri
+              Asigurători
             </span>
           </div>
 
           <div className="px-2 py-3 sm:px-8 sm:py-6">
             <Image
               src="/asiguratori/asiguratori-parteneri.webp"
-              alt="Asigurători parteneri: Asirom, Axeria, Grawe, Hellas Direct, Omniasig, Groupama, Allianz Țiriac"
+              alt="Asigurători: Asirom, Axeria, Grawe, Hellas Direct, Omniasig, Groupama, Allianz Țiriac"
               width={660}
               height={230}
               priority
@@ -95,7 +95,7 @@ export default function Hero() {
             </p>
             <p className="mt-3 text-lg font-semibold leading-relaxed text-ink">
               Deschidem dosarul de daună RCA direct la noi în service, la oricare dintre
-              asigurătorii parteneri.
+              acești asigurători.
             </p>
             <ConstatareButton sursa="home-hero-daune" className="mt-6 w-full sm:w-auto" />
           </div>
