@@ -1,7 +1,7 @@
 /**
  * Asigurătorii pentru care facem constatări și reparații pe dosar de daună — câte
  * o pagină de destinație pe `/constatare-daune/[slug]` (Google Ads + căutări
- * organice de tipul „daună Viena Insurance").
+ * organice de tipul „daună Vienna Insurance").
  *
  * NU scriem despre parteneriat / convenție / „service partener" cu asigurătorul
  * (decizia proprietarului): doar că la noi se fac constatarea și reparația pe dosar.
@@ -10,8 +10,8 @@
  *  - Telefonul afișat pe pagini e DOAR al service-ului (`site.contact`), nu al
  *    asigurătorului (decizia proprietarului): clientul ne sună pe noi, iar
  *    avizarea o facem noi.
- *  - Numele afișate sunt exact cele din lista proprietarului (decizia lui), nu
- *    denumirile juridice. Nu afișăm canalele de avizare ale asigurătorului: service-ul
+ *  - Numele afișate sunt cele din lista proprietarului, cu ortografia din logo
+ *    (BAAR, Vienna), nu denumirile juridice. Nu afișăm canalele de avizare ale asigurătorului: service-ul
  *    se ocupă de tot, iar singurul formular afișat e `site.formularDaune`.
  *  - Faptele din FAQ / acte vin de pe site-ul oficial al fiecăruia (verificat la
  *    2026-12-09).
@@ -77,7 +77,7 @@ const asiguratoriNeordonati: Asigurator[] = [
     slug: "allianz-tiriac",
     nume: "Allianz Tiriac",
     showLogo: true,
-    logo: { src: "/images/asiguratori/allianz-tiriac.webp", latime: 170, inaltime: 32 },
+    logo: { src: "/images/asiguratori/allianz-tiriac.webp", latime: 306, inaltime: 97 },
     metaDescriere:
       "Daună RCA la Allianz Tiriac? Constatare, dosar de daună și reparație în " +
       "Sector 3, București. Mașină la schimb cât stă a ta în service.",
@@ -134,22 +134,22 @@ const asiguratoriNeordonati: Asigurator[] = [
     ],
   },
   {
-    slug: "viena-insurance",
-    nume: "Viena Insurance",
+    slug: "vienna-insurance",
+    nume: "Vienna Insurance",
     showLogo: true,
-    logo: { src: "/images/asiguratori/viena-insurance.webp", latime: 752, inaltime: 366 },
+    logo: { src: "/images/asiguratori/vienna-insurance.webp", latime: 752, inaltime: 366 },
     metaDescriere:
-      "Daună Viena Insurance RCA în București? Facem constatarea, dosarul și reparația " +
+      "Daună Vienna Insurance RCA în București? Facem constatarea, dosarul și reparația " +
       "mașinii în Sector 3. Mașină la schimb cât stă a ta în service.",
     intro:
-      "Vinovatul are RCA la Viena Insurance? Atunci nu ai de ce să te încurci cu procedura. " +
+      "Vinovatul are RCA la Vienna Insurance? Atunci nu ai de ce să te încurci cu procedura. " +
       "Constatarea se face la noi în service: preluăm avizarea, pregătim dosarul cu " +
-      "actele cerute și reparăm mașina pe devizul aprobat de Viena Insurance.",
+      "actele cerute și reparăm mașina pe devizul aprobat de Vienna Insurance.",
     faq: [
       {
-        intrebare: "Ce acte îmi trebuie pentru avizarea la Viena Insurance?",
+        intrebare: "Ce acte îmi trebuie pentru avizarea la Vienna Insurance?",
         raspuns:
-          "Viena Insurance cere la avizare: polița de asigurare, cartea ta de identitate, " +
+          "Vienna Insurance cere la avizare: polița de asigurare, cartea ta de identitate, " +
           "cartea de identitate sau certificatul de înmatriculare al mașinii avariate, " +
           "permisul celui care o conducea și constatul amiabil sau actele de la " +
           "autorități. După constatare pot fi cerute și alte documente.",
@@ -291,42 +291,42 @@ const asiguratoriNeordonati: Asigurator[] = [
     ],
   },
   {
-    slug: "barr-fpvs",
-    nume: "Barr/Fpvs",
+    slug: "baar-fpvs",
+    nume: "BAAR / FPVS",
     showLogo: true,
-    logo: { src: "/images/asiguratori/barr-fpvs.webp", latime: 424, inaltime: 225 },
+    logo: { src: "/images/asiguratori/baar-fpvs.webp", latime: 424, inaltime: 225 },
     metaDescriere:
       "Te-a lovit o mașină fără RCA sau cu numere străine? Te ajutăm cu dosarul la " +
-      "Barr/Fpvs, constatarea și reparația, în Sector 3.",
+      "BAAR / FPVS, constatarea și reparația, în Sector 3.",
     intro:
       "Vinovatul nu avea RCA, a fugit de la locul accidentului sau are mașina " +
       "înmatriculată în străinătate? În aceste cazuri, despăgubirea nu vine de la un " +
-      "asigurător obișnuit, ci prin Barr/Fpvs. Ne ocupăm de dosar, facem constatarea " +
+      "asigurător obișnuit, ci prin BAAR / FPVS. Ne ocupăm de dosar, facem constatarea " +
       "în service și reparăm mașina.",
     faq: [
       {
-        intrebare: "Când mă adresez la Barr și nu la un asigurător?",
+        intrebare: "Când mă adresez la BAAR și nu la un asigurător?",
         raspuns:
           "Când vinovatul are mașina înmatriculată în România dar nu are RCA, când a " +
           "rămas neidentificat, sau când are mașina înmatriculată în străinătate și nu " +
           "găsești corespondentul asigurătorului lui ori are asigurare de frontieră. " +
-          "Dacă vinovatul a rămas neidentificat, Barr plătește daunele materiale doar în " +
+          "Dacă vinovatul a rămas neidentificat, BAAR plătește daunele materiale doar în " +
           "anumite condiții (vătămări grave), cu o franșiză de 500 de euro.",
       },
       {
-        intrebare: "În cât timp se rezolvă dosarul la Barr?",
+        intrebare: "În cât timp se rezolvă dosarul la BAAR?",
         raspuns:
-          "Potrivit Barr, mașinile nereparate se constată în 3 zile lucrătoare de la " +
-          "avizare sau la o dată convenită. În 30 de zile de la cererea completă, Barr " +
+          "Potrivit BAAR, mașinile nereparate se constată în 3 zile lucrătoare de la " +
+          "avizare sau la o dată convenită. În 30 de zile de la cererea completă, BAAR " +
           "îți trimite o ofertă de despăgubire sau motivele pentru care o refuză.",
       },
     ],
     tipDauna: {
-      eticheta: "Daună Barr/Fpvs",
+      eticheta: "Daună BAAR / FPVS",
       detaliu: "Vinovatul nu are RCA sau are mașină înmatriculată în străinătate",
     },
     acte: {
-      titlu: "Actele cerute de Barr",
+      titlu: "Actele cerute de BAAR",
       lista: [
         "Formularul de avizare daune, completat și semnat de proprietarul mașinii de la data accidentului",
         "Actul din care reiese vinovăția: proces-verbal, Anexa 2, constatare amiabilă sau hotărâre judecătorească",
@@ -491,7 +491,7 @@ const asiguratoriNeordonati: Asigurator[] = [
   },
 ];
 
-/** Ordinea din lista proprietarului (Viena Insurance = „Vienna Insurance Group"). */
+/** Ordinea din lista proprietarului (Vienna Insurance = „Vienna Insurance Group"). */
 const ORDINE = [
   "allianz-tiriac",
   "asirom",
@@ -500,8 +500,8 @@ const ORDINE = [
   "grawe",
   "hellas-direct",
   "axeria",
-  "viena-insurance",
-  "barr-fpvs",
+  "vienna-insurance",
+  "baar-fpvs",
   "carom",
   "coris",
   "diodea",
@@ -522,7 +522,7 @@ export function getAsigurator(slug: string): Asigurator | undefined {
 
 /**
  * Actele uzuale la un dosar RCA în care ești păgubitul — numitorul comun al
- * listelor publicate de Groupama, Grawe și Viena Insurance (vezi `sursaUrl` de mai sus).
+ * listelor publicate de Groupama, Grawe și Omniasig pe site-urile lor oficiale.
  */
 export const acteDosarRca: string[] = [
   "Formularul de constatare amiabilă semnat de ambii șoferi sau actul de la Poliție (proces-verbal / Anexa 2), în original",

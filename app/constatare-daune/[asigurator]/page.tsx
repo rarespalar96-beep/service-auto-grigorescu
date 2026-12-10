@@ -21,7 +21,7 @@ import { faqLd, breadcrumbLd } from "@/lib/jsonld";
 /**
  * Pagini de destinație „Daună [asigurător]" — reparații pe dosar de daună, una per
  * asigurător (vezi `content/asiguratori.ts`). Folosite pentru Google Ads și căutări
- * organice („daună Viena Insurance"). Fără mențiuni de parteneriat/convenție.
+ * organice („daună Vienna Insurance"). Fără mențiuni de parteneriat/convenție.
  *
  * Tracking: butoanele trimit `click_telefon` / `click_programare` cu
  * `buton = daune-{slug}-hero` (sus), `daune-{slug}-mijloc` (telefonul din „Centru
