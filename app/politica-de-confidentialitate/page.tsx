@@ -13,13 +13,6 @@ export const metadata: Metadata = {
  * Structura urmează politicile service-urilor auto din piață (ex. Autoerebus,
  * Automatico), adaptată la activitatea noastră: service, ITP, dosare de daună RCA,
  * mașină la schimb.
- *
- * DE CONFIRMAT cu proprietarul / un consultant juridic:
- *  - perioadele de păstrare din tabel (alese pe termenul general de prescripție de 3 ani
- *    și pe Legea contabilității);
- *  - supravegherea video: dacă service-ul are camere, se adaugă o secțiune (zone,
- *    scop, temei art. 6(1)(f), păstrare max. 30 de zile, semnalizare), ca la Automatico;
- *  - mesaje de reamintire (ITP, revizie): se trimit doar cu acord, cum scrie mai jos.
  */
 
 const pastrare: { ce: string; cat: string }[] = [
@@ -328,22 +321,14 @@ export default function PoliticaPage() {
         lucrăm doar cu furnizori care oferă garanții de securitate conforme cu GDPR.
       </p>
 
-      <h2>11. Mesaje de marketing</h2>
-      <p>
-        Te contactăm pentru lucrarea ta (de exemplu ca să îți spunem că mașina e
-        gata). Mesaje promoționale sau reamintiri (de exemplu pentru ITP sau revizie) îți
-        trimitem doar dacă ne-ai dat acordul, pe care îl poți retrage oricând, cu un
-        simplu mesaj sau telefon.
-      </p>
-
-      <h2>12. Decizii automate și minori</h2>
+      <h2>11. Decizii automate și minori</h2>
       <p>
         Nu luăm decizii automate cu efecte juridice asupra ta și nu facem profilare.
         Site-ul nu se adresează copiilor sub 16 ani și nu colectăm cu bună știință date
         despre aceștia.
       </p>
 
-      <h2>13. Drepturile tale</h2>
+      <h2>12. Drepturile tale</h2>
       <p>Conform GDPR (art. 15–22), ai dreptul:</p>
       <ul>
         <li>să afli ce date prelucrăm despre tine și să primești o copie (acces);</li>
@@ -367,7 +352,7 @@ export default function PoliticaPage() {
         </li>
       </ul>
 
-      <h2>14. Cum îți exerciți drepturile</h2>
+      <h2>13. Cum îți exerciți drepturile</h2>
       <p>
         Scrie-ne la <a href={`mailto:${contact.email}`}>{contact.email}</a> sau prin
         poștă, la punctul de lucru de mai sus. Ca să nu dăm datele altcuiva, îți putem
@@ -381,14 +366,14 @@ export default function PoliticaPage() {
         vezi apăsând „Setări cookie” în subsolul paginii.
       </p>
 
-      <h2>15. Incidente de securitate</h2>
+      <h2>14. Incidente de securitate</h2>
       <p>
         Dacă datele tale sunt afectate de un incident de securitate, anunțăm ANSPDCP în
         cel mult 72 de ore de la constatare, iar dacă incidentul prezintă un risc ridicat
         pentru tine, te anunțăm și pe tine, fără întârzieri nejustificate.
       </p>
 
-      <h2>16. Modificări ale politicii</h2>
+      <h2>15. Modificări ale politicii</h2>
       <p>
         Putem actualiza această politică atunci când se schimbă serviciile noastre,
         furnizorii folosiți sau legislația. Data ultimei actualizări este afișată la
