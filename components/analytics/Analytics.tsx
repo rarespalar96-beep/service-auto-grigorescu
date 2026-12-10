@@ -14,6 +14,10 @@ import { GA_ID, GADS_ID, GOOGLE_ENABLED, CONSENT_KEY, VERSIUNE_POLITICA } from "
  * cookies, trimite imediat `consent update`
  * „granted" pentru ea (analiza → analytics_storage, marketingul → semnalele de reclame).
  * Fără consimțământ, gtag nu scrie cookie-uri (doar ping-uri anonime).
+ *
+ * Linker cross-domain spre gatadedrum.com (platforma de programări): la clic pe un
+ * link spre ea, gtag adaugă parametrul `_gl` (pe lângă UTM-uri), ca vizita să rămână
+ * aceeași sesiune GA. Fără consimțământ nu există cookie-uri de transmis.
  */
 export default function Analytics() {
   const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
@@ -59,5 +63,6 @@ gtag('consent','default',{ad_storage:'denied',analytics_storage:'denied',ad_user
 gtag('set','ads_data_redaction',true);
 try{var r=localStorage.getItem(${JSON.stringify(CONSENT_KEY)});var o=r&&r.charAt(0)==='{'?JSON.parse(r):null;if(o&&o.versiune===${JSON.stringify(VERSIUNE_POLITICA)}){var an=o.analiza===true;var mk=o.marketing===true;if(an||mk){var g=function(b){return b?'granted':'denied';};gtag('consent','update',{analytics_storage:g(an),ad_storage:g(mk),ad_user_data:g(mk),ad_personalization:g(mk)});}}}catch(e){}
 gtag('js',new Date());
+gtag('set','linker',{domains:['gatadedrum.com']});
 ${configs}`;
 }
