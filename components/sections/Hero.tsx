@@ -73,14 +73,14 @@ export default function Hero() {
               Daune RCA
             </span>
             <span className="font-display text-sm font-semibold uppercase tracking-widest text-muted">
-              Asigurători
+              Lucrăm cu acești asigurători
             </span>
           </div>
 
           <div className="px-2 py-3 sm:px-8 sm:py-6">
             <Image
-              src="/asiguratori/asiguratori-parteneri.webp"
-              alt="Asigurători: Asirom, Axeria, Grawe, Hellas Direct, Omniasig, Groupama, Allianz Țiriac"
+              src="/asiguratori/asiguratori.webp"
+              alt="Asigurătorii cu care lucrăm: Asirom, Axeria, Grawe, Hellas Direct, Omniasig, Groupama, Allianz Țiriac"
               width={660}
               height={230}
               priority

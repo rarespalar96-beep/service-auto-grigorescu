@@ -6,6 +6,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Placeholder from "@/components/ui/Placeholder";
 import BookingButton from "@/components/cta/BookingButton";
 import CallButton from "@/components/cta/CallButton";
+import PhoneLink from "@/components/cta/PhoneLink";
 import CtaBand from "@/components/sections/CtaBand";
 import JsonLd from "@/components/seo/JsonLd";
 import { faqLd, breadcrumbLd } from "@/lib/jsonld";
@@ -35,7 +36,18 @@ export default function ItpPage() {
       <PageHeader
         titlu="ITP"
         subtitlu="Inspecția Tehnică Periodică, rapid și corect — iar dacă apare o neconformitate, o reparăm pe loc."
-      />
+      >
+        <p className="mt-4 text-lg font-semibold text-ink-invert">
+          ITP la preț mic pentru autoturisme și taxi.{" "}
+          <PhoneLink
+            sursa="itp-pret"
+            className="text-accent-light underline decoration-2 underline-offset-4 hover:text-ink-invert"
+          >
+            Sună-ne
+          </PhoneLink>{" "}
+          și îți spunem pe loc prețul pentru mașina ta.
+        </p>
+      </PageHeader>
 
       {/* Intro + card contact (sticky pe desktop) */}
       <section className="bg-bg">
