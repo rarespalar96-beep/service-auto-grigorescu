@@ -100,7 +100,7 @@ export default async function DaunaAsiguratorPage({
       <DauneHero
         chenar={<ChenarAsigurator a={a} mare />}
         titlu={`Constatări daune ${a.nume}`}
-        subtitlu={`Reparații pe dosar de daună ${a.nume} · mașină la schimb`}
+        subtitlu={`Lucrăm cu ${a.nume} · reparații pe dosar de daună · mașină la schimb`}
         campaign={campaign}
         buton={butonHero}
         target={tinta}

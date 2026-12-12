@@ -5,6 +5,7 @@
  *
  * NU scriem despre parteneriat / convenție / „service partener" cu asigurătorul
  * (decizia proprietarului): doar că la noi se fac constatarea și reparația pe dosar.
+ * „Lucrăm cu [Nume]” e permis; „decontare directă cu [Nume]” / „convenție” nu.
  *
  * REGULI pentru acest fișier:
  *  - Telefonul afișat pe pagini e DOAR al service-ului (`site.contact`), nu al
