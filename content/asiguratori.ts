@@ -1,7 +1,7 @@
 /**
  * Asigurătorii pentru care facem constatări și reparații pe dosar de daună — câte
  * o pagină de destinație pe `/constatare-daune/[slug]` (Google Ads + căutări
- * organice de tipul „daună Vienna Insurance").
+ * organice de tipul „daună Omniasig").
  *
  * NU scriem despre parteneriat / convenție / „service partener" cu asigurătorul
  * (decizia proprietarului): doar că la noi se fac constatarea și reparația pe dosar.
@@ -11,7 +11,7 @@
  *    asigurătorului (decizia proprietarului): clientul ne sună pe noi, iar
  *    avizarea o facem noi.
  *  - Numele afișate sunt cele din lista proprietarului, cu ortografia din logo
- *    (BAAR, Vienna), nu denumirile juridice. Nu afișăm canalele de avizare ale asigurătorului: service-ul
+ *    (BAAR), nu denumirile juridice. Nu afișăm canalele de avizare ale asigurătorului: service-ul
  *    se ocupă de tot, iar singurul formular afișat e `site.formularDaune`.
  *  - Faptele din FAQ / acte vin de pe site-ul oficial al fiecăruia (verificat la
  *    2026-12-09).
@@ -134,22 +134,22 @@ const asiguratoriNeordonati: Asigurator[] = [
     ],
   },
   {
-    slug: "vienna-insurance",
-    nume: "Vienna Insurance",
+    slug: "omniasig",
+    nume: "Omniasig",
     showLogo: true,
-    logo: { src: "/images/asiguratori/vienna-insurance.webp", latime: 752, inaltime: 366 },
+    logo: { src: "/images/asiguratori/omniasig.webp", latime: 247, inaltime: 83 },
     metaDescriere:
-      "Daună Vienna Insurance RCA în București? Facem constatarea, dosarul și reparația " +
+      "Daună Omniasig RCA în București? Facem constatarea, dosarul și reparația " +
       "mașinii în Sector 3. Mașină la schimb cât stă a ta în service.",
     intro:
-      "Vinovatul are RCA la Vienna Insurance? Atunci nu ai de ce să te încurci cu procedura. " +
+      "Vinovatul are RCA la Omniasig? Atunci nu ai de ce să te încurci cu procedura. " +
       "Constatarea se face la noi în service: preluăm avizarea, pregătim dosarul cu " +
-      "actele cerute și reparăm mașina pe devizul aprobat de Vienna Insurance.",
+      "actele cerute și reparăm mașina pe devizul aprobat de Omniasig.",
     faq: [
       {
-        intrebare: "Ce acte îmi trebuie pentru avizarea la Vienna Insurance?",
+        intrebare: "Ce acte îmi trebuie pentru avizarea la Omniasig?",
         raspuns:
-          "Vienna Insurance cere la avizare: polița de asigurare, cartea ta de identitate, " +
+          "Omniasig cere la avizare: polița de asigurare, cartea ta de identitate, " +
           "cartea de identitate sau certificatul de înmatriculare al mașinii avariate, " +
           "permisul celui care o conducea și constatul amiabil sau actele de la " +
           "autorități. După constatare pot fi cerute și alte documente.",
@@ -491,7 +491,7 @@ const asiguratoriNeordonati: Asigurator[] = [
   },
 ];
 
-/** Ordinea din lista proprietarului (Vienna Insurance = „Vienna Insurance Group"). */
+/** Ordinea din lista proprietarului (Omniasig în locul lui Vienna Insurance, la cererea proprietarului). */
 const ORDINE = [
   "allianz-tiriac",
   "asirom",
@@ -500,7 +500,7 @@ const ORDINE = [
   "grawe",
   "hellas-direct",
   "axeria",
-  "vienna-insurance",
+  "omniasig",
   "baar-fpvs",
   "carom",
   "coris",
